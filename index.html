@@ -1,0 +1,568 @@
+import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:agora_rtc_engine/agora_rtc_engine.dart';
+import 'package:permission_handler/permission_handler.dart';
+
+const String agoraAppId = "YOUR_AGORA_APP_ID";
+const String ADMIN_UID = "حط_الـUID_تبعك_كأدمن_هون"; // جيبه من Firebase Console
+
+const List<Map<String, dynamic>> giftList = [
+  {'name': 'وردة', 'price': 10, 'icon': '🌹', 'value': 7},
+  {'name': 'قلب', 'price': 50, 'icon': '❤️', 'value': 35},
+  {'name': 'خاتم', 'price': 200, 'icon': '💍', 'value': 140},
+  {'name': 'سيارة', 'price': 500, 'icon': '🚗', 'value': 350},
+  {'name': 'طيارة', 'price': 1000, 'icon': '✈️', 'value': 700},
+  {'name': 'أسد', 'price': 2000, 'icon': '🦁', 'value': 1400},
+];
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
+  runApp(SyriaLiveApp());
+}
+
+class SyriaLiveApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'سوريا لايف',
+      theme: ThemeData.dark().copyWith(primaryColor: Colors.red, scaffoldBackgroundColor: Color(0xFF101010)),
+      home: StreamBuilder<User?>(
+        stream: FirebaseAuth.instance.authStateChanges(),
+        builder: (context, snapshot) {
+          if (snapshot.hasData) return MainPage();
+          return LoginPage();
+        },
+      ),
+    );
+  }
+}
+
+class LoginPage extends StatelessWidget {
+  Future<void> _signInWithGoogle() async {
+    final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
+    if (googleUser == null) return;
+    final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
+    final credential = GoogleAuthProvider.credential(accessToken: googleAuth.accessToken, idToken: googleAuth.idToken);
+    final userCred = await FirebaseAuth.instance.signInWithCredential(credential);
+    final userDoc = FirebaseFirestore.instance.collection('users').doc(userCred.user!.uid);
+    final doc = await userDoc.get();
+    if (!doc.exists) {
+      await userDoc.set({
+        'name': userCred.user!.displayName,
+        'email': userCred.user!.email,
+        'photo': userCred.user!.photoURL,
+        'points': 50,
+        'isBanned': false,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Container(
+        decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.red[900]!, Colors.black])),
+        child: Center(
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(Icons.live_tv, size: 100, color: Colors.white),
+            SizedBox(height: 20),
+            Text('سوريا لايف', style: TextStyle(fontSize: 42, fontWeight: FontWeight.bold)),
+            Text('بث مباشر للجميع', style: TextStyle(fontSize: 18, color: Colors.white70)),
+            SizedBox(height: 60),
+            ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Colors.black, minimumSize: Size(250, 50), shape: StadiumBorder()),
+              icon: Image.network('http://pngimg.com/uploads/google_PNG19635.png', height: 24),
+              label: Text('تسجيل دخول بـ Gmail', style: TextStyle(fontSize: 16)),
+              onPressed: _signInWithGoogle,
+            ),
+            SizedBox(height: 20),
+            Text('+ 50 نقطة هدية للتسجيل', style: TextStyle(color: Colors.amber)),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class MainPage extends StatefulWidget {
+  @override
+  _MainPageState createState() => _MainPageState();
+}
+
+class _MainPageState extends State<MainPage> {
+  int _currentIndex = 0;
+  final bool isAdmin = FirebaseAuth.instance.currentUser!.uid == ADMIN_UID;
+
+  @override
+  Widget build(BuildContext context) {
+    final List<Widget> pages = [
+      LiveListPage(),
+      WeeklyRankingPage(),
+      MyProfilePage(),
+      if (isAdmin) AdminPanelPage()
+    ];
+    return Scaffold(
+      body: pages[_currentIndex],
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _currentIndex,
+        onTap: (i) => setState(() => _currentIndex = i),
+        type: BottomNavigationBarType.fixed,
+        backgroundColor: Colors.black,
+        selectedItemColor: Colors.red,
+        unselectedItemColor: Colors.grey,
+        items: [
+          BottomNavigationBarItem(icon: Icon(Icons.live_tv), label: 'البثوث'),
+          BottomNavigationBarItem(icon: Icon(Icons.leaderboard), label: 'الترتيب'),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'حسابي'),
+          if (isAdmin) BottomNavigationBarItem(icon: Icon(Icons.admin_panel_settings), label: 'الأدمن'),
+        ],
+      ),
+    );
+  }
+}
+
+class LiveListPage extends StatelessWidget {
+  final String myUid = FirebaseAuth.instance.currentUser!.uid;
+
+  Future<void> _startMyLive(BuildContext context) async {
+    final userDoc = await FirebaseFirestore.instance.collection('users').doc(myUid).get();
+    if (userDoc['isBanned'] == true) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('حسابك محظور من البث')));
+      return;
+    }
+    if (userDoc['points'] < 20) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('رصيدك لا يكفي. البث يكلف 20 نقطة')));
+      return;
+    }
+    await FirebaseFirestore.instance.collection('users').doc(myUid).update({'points': FieldValue.increment(-20)});
+    Navigator.push(context, MaterialPageRoute(builder: (_) => GoLivePage(channelName: myUid)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('سوريا لايف'), backgroundColor: Colors.black, actions: [
+        StreamBuilder<DocumentSnapshot>(
+          stream: FirebaseFirestore.instance.collection('users').doc(myUid).snapshots(),
+          builder: (context, snap) {
+            if (!snap.hasData) return SizedBox();
+            return Center(child: Padding(padding: EdgeInsets.only(right: 16), child: Row(children: [Icon(Icons.monetization_on, color: Colors.amber), Text(' ${snap.data!['points']}', style: TextStyle(fontSize: 18))])));
+          },
+        ),
+      ]),
+      floatingActionButton: FloatingActionButton.extended(backgroundColor: Colors.red, onPressed: () => _startMyLive(context), label: Text('ابدأ بث - 20 نقطة'), icon: Icon(Icons.videocam)),
+      body: StreamBuilder<QuerySnapshot>(
+        stream: FirebaseFirestore.instance.collection('live_streams').where('isLive', isEqualTo: true).snapshots(),
+        builder: (context, snapshot) {
+          if (!snapshot.hasData) return Center(child: CircularProgressIndicator());
+          if (snapshot.data!.docs.isEmpty) return Center(child: Text('لا يوجد بث مباشر حالياً\nكن أول من يبدأ', textAlign: TextAlign.center, style: TextStyle(fontSize: 18)));
+          return GridView.builder(
+            padding: EdgeInsets.all(8),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, childAspectRatio: 0.7),
+            itemCount: snapshot.data!.docs.length,
+            itemBuilder: (context, i) {
+              final doc = snapshot.data!.docs[i];
+              return GestureDetector(
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => WatchLivePage(channelName: doc.id, hostName: doc['hostName'], hostPhoto: doc['hostPhoto'], hostId: doc['hostId']))),
+                child: Card(
+                  color: Colors.grey[900],
+                  child: Column(children: [
+                    Expanded(child: Container(color: Colors.black, child: Center(child: Icon(Icons.play_circle_filled, size: 50, color: Colors.white)))),
+                    ListTile(
+                      leading: CircleAvatar(backgroundImage: NetworkImage(doc['hostPhoto'])),
+                      title: Text(doc['hostName'], maxLines: 1, style: TextStyle(fontSize: 14)),
+                      subtitle: Row(children: [Icon(Icons.visibility, size: 14), Text(' ${doc['viewers']}', style: TextStyle(fontSize: 12))]),
+                    ),
+                  ]),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
+class WeeklyRankingPage extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    DateTime now = DateTime.now();
+    DateTime startOfWeek = now.subtract(Duration(days: now.weekday - 1));
+    startOfWeek = DateTime(startOfWeek.year, startOfWeek.month, startOfWeek.day);
+
+    return Scaffold(
+      appBar: AppBar(title: Text('ترتيب الأسبوع - Top 10'), backgroundColor: Colors.black),
+      body: StreamBuilder<QuerySnapshot>(
+        stream: FirebaseFirestore.instance.collectionGroup('gifts').where('timestamp', isGreaterThan: startOfWeek).snapshots(),
+        builder: (context, snapshot) {
+          if (!snapshot.hasData) return Center(child: CircularProgressIndicator());
+          Map<String, int> hostPoints = {};
+          for (var doc in snapshot.data!.docs) {
+            String hostId = doc['hostId'];
+            int value = doc['value'];
+            hostPoints[hostId] = (hostPoints[hostId]?? 0) + value;
+          }
+          var sortedHosts = hostPoints.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+          if (sortedHosts.isEmpty) return Center(child: Text('لا يوجد هدايا هذا الأسبوع'));
+          return ListView.builder(
+            itemCount: sortedHosts.length > 10? 10 : sortedHosts.length,
+            itemBuilder: (context, index) {
+              final hostId = sortedHosts[index].key;
+              final points = sortedHosts[index].value;
+              return FutureBuilder<DocumentSnapshot>(
+                future: FirebaseFirestore.instance.collection('users').doc(hostId).get(),
+                builder: (context, userSnap) {
+                  if (!userSnap.hasData) return ListTile(title: Text('...'));
+                  final user = userSnap.data!;
+                  return Card(
+                    color: Colors.grey[900],
+                    margin: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    child: ListTile(
+                      leading: Stack(alignment: Alignment.bottomRight, children: [
+                        CircleAvatar(radius: 25, backgroundImage: NetworkImage(user['photo'])),
+                        if (index < 3) CircleAvatar(radius: 10, backgroundColor: index == 0? Colors.amber : index == 1? Colors.grey[400] : Colors.brown[300], child: Text('${index + 1}', style: TextStyle(fontSize: 10, color: Colors.black))),
+                      ]),
+                      title: Text(user['name'], style: TextStyle(fontWeight: FontWeight.bold)),
+                      subtitle: Text('ID: ${hostId.substring(0, 6)}'),
+                      trailing: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.monetization_on, color: Colors.amber, size: 18), Text(' $points', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))]),
+                        Text('نقطة', style: TextStyle(fontSize: 10)),
+                      ]),
+                    ),
+                  );
+                },
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
+class GoLivePage extends StatefulWidget {
+  final String channelName;
+  GoLivePage({required this.channelName});
+  @override
+  _GoLivePageState createState() => _GoLivePageState();
+}
+
+class _GoLivePageState extends State<GoLivePage> {
+  late RtcEngine _engine;
+  final user = FirebaseAuth.instance.currentUser!;
+
+  @override
+  void initState() {
+    super.initState();
+    _initAgora();
+  }
+
+  Future<void> _initAgora() async {
+    await [Permission.microphone, Permission.camera].request();
+    _engine = createAgoraRtcEngine();
+    await _engine.initialize(RtcEngineContext(appId: agoraAppId));
+    await _engine.enableVideo();
+    await _engine.startPreview();
+    await _engine.joinChannel(token: '', channelId: widget.channelName, uid: 0, options: ChannelMediaOptions(clientRoleType: ClientRoleType.clientRoleBroadcaster));
+    await FirebaseFirestore.instance.collection('live_streams').doc(widget.channelName).set({
+      'hostName': user.displayName,
+      'hostPhoto': user.photoURL,
+      'hostId': user.uid,
+      'isLive': true,
+      'viewers': 0,
+      'likes': 0,
+      'startTime': FieldValue.serverTimestamp(),
+    });
+  }
+
+  @override
+  void dispose() {
+    _engine.leaveChannel();
+    _engine.release();
+    FirebaseFirestore.instance.collection('live_streams').doc(widget.channelName).update({'isLive': false});
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(body: Stack(children: [
+      AgoraVideoView(controller: VideoViewController(rtcEngine: _engine, canvas: VideoCanvas(uid: 0))),
+      Positioned(top: 40, left: 10, child: SafeArea(child: BackButton(color: Colors.white))),
+      Positioned(bottom: 30, left: 0, right: 0, child: Center(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.red), onPressed: () => Navigator.pop(context), child: Text('إنهاء البث')))),
+    ]));
+  }
+}
+
+class WatchLivePage extends StatefulWidget {
+  final String channelName, hostName, hostPhoto, hostId;
+  WatchLivePage({required this.channelName, required this.hostName, required this.hostPhoto, required this.hostId});
+  @override
+  _WatchLivePageState createState() => _WatchLivePageState();
+}
+
+class _WatchLivePageState extends State<WatchLivePage> {
+  late RtcEngine _engine;
+  final _msgController = TextEditingController();
+  final bool isAdmin = FirebaseAuth.instance.currentUser!.uid == ADMIN_UID;
+  final String myUid = FirebaseAuth.instance.currentUser!.uid;
+
+  @override
+  void initState() {
+    super.initState();
+    _initAgora();
+    FirebaseFirestore.instance.collection('live_streams').doc(widget.channelName).update({'viewers': FieldValue.increment(1)});
+  }
+
+  Future<void> _initAgora() async {
+    _engine = createAgoraRtcEngine();
+    await _engine.initialize(RtcEngineContext(appId: agoraAppId));
+    await _engine.enableVideo();
+    await _engine.joinChannel(token: '', channelId: widget.channelName, uid: 0, options: ChannelMediaOptions(clientRoleType: ClientRoleType.clientRoleAudience));
+  }
+
+  void _sendMessage() {
+    if (_msgController.text.trim().isEmpty) return;
+    FirebaseFirestore.instance.collection('live_streams').doc(widget.channelName).collection('chat').add({
+      'text': _msgController.text.trim(),
+      'senderName': FirebaseAuth.instance.currentUser!.displayName,
+      'timestamp': FieldValue.serverTimestamp(),
+    });
+    _msgController.clear();
+  }
+
+  void _sendLike() => FirebaseFirestore.instance.collection('live_streams').doc(widget.channelName).update({'likes': FieldValue.increment(1)});
+
+  void _showGiftSheet() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.black87,
+      builder: (_) => Container(
+        height: 300,
+        child: GridView.builder(
+          padding: EdgeInsets.all(10),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 4),
+          itemCount: giftList.length,
+          itemBuilder: (context, i) {
+            final gift = giftList[i];
+            return GestureDetector(
+              onTap: () => _sendGift(gift),
+              child: Column(children: [
+                Text(gift['icon'], style: TextStyle(fontSize: 40)),
+                Text(gift['name'], style: TextStyle(color: Colors.white, fontSize: 12)),
+                Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.monetization_on, color: Colors.amber, size: 12), Text(' ${gift['price']}', style: TextStyle(color: Colors.amber, fontSize: 12))]),
+              ]),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  void _sendGift(Map gift) async {
+    Navigator.pop(context);
+    final userDoc = await FirebaseFirestore.instance.collection('users').doc(myUid).get();
+    if (userDoc['points'] < gift['price']) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('رصيدك لا يكفي. اشحن نقاط')));
+      return;
+    }
+    await FirebaseFirestore.instance.collection('users').doc(myUid).update({'points': FieldValue.increment(-gift['price'])});
+    await FirebaseFirestore.instance.collection('users').doc(widget.hostId).update({'points': FieldValue.increment(gift['value'])});
+    await FirebaseFirestore.instance.collection('live_streams').doc(widget.channelName).collection('gifts').add({
+      'senderName': FirebaseAuth.instance.currentUser!.displayName,
+      'giftName': gift['name'],
+      'giftIcon': gift['icon'],
+      'hostId': widget.hostId,
+      'value': gift['value'],
+      'timestamp': FieldValue.serverTimestamp(),
+    });
+  }
+
+  @override
+  void dispose() {
+    _engine.leaveChannel();
+    _engine.release();
+    FirebaseFirestore.instance.collection('live_streams').doc(widget.channelName).update({'viewers': FieldValue.increment(-1)});
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Stack(children: [
+        AgoraVideoView(controller: VideoViewController(rtcEngine: _engine, canvas: VideoCanvas(uid: 0))),
+        Positioned(top: 40, left: 10, right: 10, child: SafeArea(child: Row(children: [
+          BackButton(color: Colors.white),
+          CircleAvatar(backgroundImage: NetworkImage(widget.hostPhoto)),
+          SizedBox(width: 8),
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(widget.hostName, style: TextStyle(fontWeight: FontWeight.bold)),
+            Container(padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2), decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(4)), child: Text('LIVE', style: TextStyle(fontSize: 10))),
+          ]),
+          Spacer(),
+          if (isAdmin) IconButton(icon: Icon(Icons.block, color: Colors.red), onPressed: () {
+            FirebaseFirestore.instance.collection('live_streams').doc(widget.channelName).update({'isLive': false});
+            Navigator.pop(context);
+          }),
+        ]))),
+        StreamBuilder<QuerySnapshot>(
+          stream: FirebaseFirestore.instance.collection('live_streams').doc(widget.channelName).collection('gifts').orderBy('timestamp', descending: true).limit(1).snapshots(),
+          builder: (context, snap) {
+            if (!snap.hasData || snap.data!.docs.isEmpty) return SizedBox();
+            final gift = snap.data!.docs.first;
+            return _GiftAnimation(key: ValueKey(gift.id), sender: gift['senderName'], giftIcon: gift['giftIcon'], giftName: gift['giftName']);
+          },
+        ),
+        Positioned(bottom: 0, left: 0, right: 70, child: Container(height: 250, child: Column(children: [
+          Expanded(child: StreamBuilder<QuerySnapshot>(
+            stream: FirebaseFirestore.instance.collection('live_streams').doc(widget.channelName).collection('chat').orderBy('timestamp').snapshots(),
+            builder: (context, snap) {
+              if (!snap.hasData) return SizedBox();
+              return ListView.builder(itemCount: snap.data!.docs.length, itemBuilder: (context, i) {
+                final msg = snap.data!.docs[i];
+                return Padding(padding: EdgeInsets.symmetric(vertical: 2, horizontal: 10), child: Text.rich(TextSpan(children: [TextSpan(text: '${msg['senderName']}: ', style: TextStyle(fontWeight: FontWeight.bold)), TextSpan(text: msg['text'])])));
+              });
+            },
+          )),
+          Padding(padding: EdgeInsets.all(8), child: Row(children: [Expanded(child: TextField(controller: _msgController, style: TextStyle(color: Colors.white), decoration: InputDecoration(hintText: 'أضف تعليق...', filled: true, fillColor: Colors.black45, border: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: BorderSide.none)))), IconButton(icon: Icon(Icons.send, color: Colors.white), onPressed: _sendMessage)])),
+        ]))),
+        Positioned(bottom: 100, right: 10, child: StreamBuilder<DocumentSnapshot>(
+          stream: FirebaseFirestore.instance.collection('live_streams').doc(widget.channelName).snapshots(),
+          builder: (context, snap) {
+            return Column(children: [
+              IconButton(icon: Icon(Icons.card_giftcard, color: Colors.amber, size: 35), onPressed: _showGiftSheet),
+              Text('هدية', style: TextStyle(fontSize: 10)),
+              SizedBox(height: 15),
+              IconButton(icon: Icon(Icons.favorite, color: Colors.red, size: 35), onPressed: _sendLike),
+              Text('${snap.data?['likes']?? 0}'),
+              SizedBox(height: 15),
+              Icon(Icons.visibility), Text('${snap.data?['viewers']?? 0}'),
+            ]);
+          },
+        )),
+      ]),
+    );
+  }
+}
+
+class _GiftAnimation extends StatefulWidget {
+  final String sender, giftIcon, giftName;
+  const _GiftAnimation({super.key, required this.sender, required this.giftIcon, required this.giftName});
+  @override
+  State<_GiftAnimation> createState() => _GiftAnimationState();
+}
+
+class _GiftAnimationState extends State<_GiftAnimation> with SingleTickerProviderStateMixin {
+  late AnimationController _c;
+  @override
+  void initState() {
+    super.initState();
+    _c = AnimationController(duration: Duration(seconds: 3), vsync: this)..forward();
+  }
+  @override
+  void dispose() { _c.dispose(); super.dispose(); }
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: Tween(begin: 1.0, end: 0.0).animate(CurvedAnimation(parent: _c, curve: Interval(0.7, 1.0))),
+      child: SlideTransition(
+        position: Tween(begin: Offset(0, 1), end: Offset(0, -0.5)).animate(_c),
+        child: Center(child: Container(
+          padding: EdgeInsets.all(12),
+          decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(20)),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(widget.giftIcon, style: TextStyle(fontSize: 60)),
+            Text('${widget.sender} أرسل ${widget.giftName}', style: TextStyle(color: Colors.amber, fontWeight: FontWeight.bold)),
+          ]),
+        )),
+      ),
+    );
+  }
+}
+
+class MyProfilePage extends StatelessWidget {
+  final user = FirebaseAuth.instance.currentUser!;
+  void _showChargeDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        backgroundColor: Colors.grey[900],
+        title: Text('شحن نقاط سوريا لايف'),
+        content: Text('للشحن أرسل المبلغ على:\n\n1. Whish Money: 70xxxxxx\n2. OMT: 76xxxxxx\n\nالسعر: 100 نقطة = 1\$\n\nبعد التحويل أرسل صورة الوصل على واتساب 70xxxxxx مع إيميل حسابك وسيتم الشحن خلال 5 دقايق.'),
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text('فهمت'))],
+      ),
+    );
+  }
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('حسابي'), backgroundColor: Colors.black, actions: [IconButton(icon: Icon(Icons.logout), onPressed: () => FirebaseAuth.instance.signOut())]),
+      body: StreamBuilder<DocumentSnapshot>(
+        stream: FirebaseFirestore.instance.collection('users').doc(user.uid).snapshots(),
+        builder: (context, snap) {
+          if (!snap.hasData) return Center(child: CircularProgressIndicator());
+          final data = snap.data!;
+          return ListView(padding: EdgeInsets.all(16), children: [
+            CircleAvatar(radius: 50, backgroundImage: NetworkImage(user.photoURL?? '')),
+            SizedBox(height: 10),
+            Center(child: Text(data['name'], style: TextStyle(fontSize: 22))),
+            Center(child: Text(data['email'], style: TextStyle(color: Colors.grey))),
+            SizedBox(height: 30),
+            Card(color: Colors.grey[900], child: ListTile(title: Text('رصيدك الحالي'), trailing: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.monetization_on, color: Colors.amber), Text(' ${data['points']}', style: TextStyle(fontSize: 24))]))),
+            SizedBox(height: 20),
+            ElevatedButton.icon(style: ElevatedButton.styleFrom(backgroundColor: Colors.green, minimumSize: Size(double.infinity, 50)), icon: Icon(Icons.add_card), label: Text('شحن رصيد عبر وش مني / OMT'), onPressed: () => _showChargeDialog(context)),
+          ]);
+        },
+      ),
+    );
+  }
+}
+
+class AdminPanelPage extends StatelessWidget {
+  void _addPoints(String userId, int points) {
+    FirebaseFirestore.instance.collection('users').doc(userId).update({'points': FieldValue.increment(points)});
+  }
+  void _banUser(String userId, bool ban) {
+    FirebaseFirestore.instance.collection('users').doc(userId).update({'isBanned': ban});
+  }
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('لوحة تحكم الأدمن'), backgroundColor: Colors.black),
+      body: StreamBuilder<QuerySnapshot>(
+        stream: FirebaseFirestore.instance.collection('users').orderBy('createdAt', descending: true).snapshots(),
+        builder: (context, snapshot) {
+          if (!snapshot.hasData) return Center(child: CircularProgressIndicator());
+          return ListView.builder(
+            itemCount: snapshot.data!.docs.length,
+            itemBuilder: (context, i) {
+              final user = snapshot.data!.docs[i];
+              return Card(
+                color: user['isBanned']? Colors.red[900] : Colors.grey[900],
+                child: ListTile(
+                  leading: CircleAvatar(backgroundImage: NetworkImage(user['photo'])),
+                  title: Text(user['name']),
+                  subtitle: Text('${user['email']} - ${user['points']} نقطة'),
+                  trailing: PopupMenuButton(
+                    itemBuilder: (context) => [
+                      PopupMenuItem(child: Text('إضافة 100 نقطة'), onTap: () => _addPoints(user.id, 100)),
+                      PopupMenuItem(child: Text('إضافة 500 نقطة'), onTap: () => _addPoints(user.id, 500)),
+                      PopupMenuItem(child: Text('إضافة 2000 نقطة'), onTap: () => _addPoints(user.id, 2000)),
+                      PopupMenuItem(child: Text(user['isBanned']? 'فك الحظر' : 'حظر المستخدم'), onTap: () => _banUser(user.id,!user['isBanned'])),
+                    ],
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
