@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>بوابة الدفعة الأكاديمية</title>
+  <title>قسم ميكاترونيكس</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script>
@@ -30,29 +30,23 @@
   <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
     <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div id="siteBadge" class="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-lg shadow overflow-hidden shrink-0">
-          د
+        <div id="siteBadge" class="w-12 h-12 rounded-full bg-white flex items-center justify-center shadow overflow-hidden shrink-0 border border-slate-300 dark:border-slate-700">
+          <img src="./logo.png" alt="قسم ميكاترونيكس" class="w-full h-full object-cover" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\'font-extrabold text-blue-600 text-lg\'>م</span>';" />
         </div>
-        <div>
-          <h1 id="siteTitle" class="font-extrabold text-base sm:text-lg leading-tight">أرشيف الدفعة</h1>
-          <p id="siteSubtitle" class="text-xs text-slate-500 dark:text-slate-400">كل المحاضرات والشيتات في مكان واحد</p>
-        </div>
+        <h1 id="siteTitle" class="font-extrabold text-xl sm:text-2xl leading-tight">قسم ميكاترونيكس</h1>
       </div>
 
       <div class="flex items-center gap-2">
-        <!-- حالة المزامنة -->
         <span id="syncStatus" class="hidden sm:inline-block text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
           جاري التحميل...
         </span>
 
-        <!-- زر تبديل الوضع الليلي -->
         <button onclick="toggleDarkMode()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition">
           🌓 المظهر
         </button>
 
-        <!-- زر وضع الأدمن -->
-        <button id="adminToggleBtn" onclick="toggleAdminMode()" class="px-3 py-2 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-sm font-bold hover:bg-amber-500/25 transition">
-          🔑 وضع الأدمن: مقفول
+        <button id="adminToggleBtn" onclick="toggleAdminMode()" class="px-3.5 py-2 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-sm font-bold hover:bg-amber-500/25 transition">
+          admin
         </button>
       </div>
     </div>
@@ -61,19 +55,25 @@
   <!-- المحتوى الرئيسي -->
   <main class="max-w-5xl mx-auto px-4 py-6 space-y-6">
 
-    <!-- لوحة أدوات الأدمن (تظهر فقط عند تفعيل وضع الأدمن) -->
+    <!-- شريط التنقل والمسار الحالي -->
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+      <div id="breadcrumbBar" class="flex flex-wrap items-center gap-2 text-sm font-bold"></div>
+      <div id="backBtnContainer"></div>
+    </div>
+
+    <!-- لوحة أدوات الأدمن -->
     <section id="adminToolbar" class="hidden bg-amber-50 dark:bg-amber-950/40 border-2 border-dashed border-amber-400 dark:border-amber-600 rounded-2xl p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="font-extrabold text-amber-800 dark:text-amber-300 text-base">لوحة تحكم الأدمن</h2>
-          <p class="text-xs text-amber-700/80 dark:text-amber-400/80">أي إضافة أو تعديل هنا بيتحفظ سحابياً ويظهر للدفعة كلها فوراً.</p>
+          <h2 class="font-extrabold text-amber-800 dark:text-amber-300 text-base">لوحة تحكم admin</h2>
+          <p id="adminContextHint" class="text-xs text-amber-700/80 dark:text-amber-400/80">اختر مستوى ثم ترم لإضافة مواد جديدة بداخله.</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button onclick="openAddCourseModal()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 shadow transition">
-            + إضافة بلوكة مادة جديدة
+            + إضافة مادة جديدة
           </button>
           <button onclick="openHeaderModal()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 shadow transition">
-            ✏️ تعديل الهيدر والصورة
+            ✏️ تعديل العنوان والصورة
           </button>
           <button onclick="openBgModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold hover:bg-slate-700 shadow transition">
             🖼️ تغيير خلفية الموقع
@@ -85,36 +85,32 @@
       </div>
     </section>
 
-    <!-- شريط البحث -->
-    <div class="relative">
-      <input id="searchInput" oninput="renderCourses()" type="text" placeholder="ابحث باسم المادة أو كودها..."
+    <!-- شريط البحث (يظهر عند عرض المواد داخل ترم) -->
+    <div id="searchContainer" class="hidden relative">
+      <input id="searchInput" oninput="renderView()" type="text" placeholder="ابحث باسم المادة أو كودها في هذا الترم..."
         class="w-full px-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
     </div>
 
-    <!-- شبكة بلوكات المواد -->
-    <div id="coursesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    <!-- منطقة العرض الديناميكية (المستويات / الترمات / المواد) -->
+    <div id="viewGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5"></div>
   </main>
 
-  <!-- نافذة تعديل الهيدر والصورة -->
+  <!-- نافذة تعديل العنوان والصورة -->
   <div id="headerModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
-      <h3 class="font-extrabold text-lg">تعديل الهيدر والصورة</h3>
+      <h3 class="font-extrabold text-lg">تعديل العنوان والصورة</h3>
       <div class="space-y-3 text-sm">
         <div>
-          <label class="block font-bold mb-1">العنوان الرئيسي في الهيدر</label>
+          <label class="block font-bold mb-1">العنوان الرئيسي</label>
           <input id="editSiteTitle" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
         </div>
         <div>
-          <label class="block font-bold mb-1">الوصف المختصر تحت العنوان</label>
-          <input id="editSiteSubtitle" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+          <label class="block font-bold mb-1">رابط صورة الشعار (اختياري)</label>
+          <input id="editSiteLogoUrl" type="url" placeholder="https://... أو ./logo.png" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+          <p class="text-[11px] text-slate-500 mt-1">لو رفعت صورة الشعار في المستودع باسم logo.png هتظهر تلقائياً؛ أو حط رابط صورة هنا.</p>
         </div>
         <div>
-          <label class="block font-bold mb-1">رابط صورة الهيدر / الشعار (اختياري)</label>
-          <input id="editSiteLogoUrl" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
-          <p class="text-[11px] text-slate-500 mt-1">لو حطيت رابط صورة هتظهر مكان المربع الأزرق؛ لو سبته فاضي هيظهر الحرف/الرمز.</p>
-        </div>
-        <div>
-          <label class="block font-bold mb-1">حرف أو رمز الشعار (لو مفيش صورة)</label>
+          <label class="block font-bold mb-1">حرف أو رمز احتياطي (لو مفيش صورة)</label>
           <input id="editSiteBadge" type="text" maxlength="2" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
         </div>
       </div>
@@ -125,11 +121,19 @@
     </div>
   </div>
 
-  <!-- نافذة إضافة بلوكة مادة جديدة -->
+  <!-- نافذة إضافة مادة جديدة -->
   <div id="addCourseModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
-      <h3 class="font-extrabold text-lg">إضافة بلوكة مادة جديدة</h3>
+      <h3 class="font-extrabold text-lg">إضافة مادة جديدة</h3>
       <div class="space-y-3 text-sm">
+        <div>
+          <label class="block font-bold mb-1">المستوى الدراسي</label>
+          <select id="modalLevelSelect" onchange="populateTermSelect()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-bold"></select>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">الترم الدراسي</label>
+          <select id="modalTermSelect" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-bold"></select>
+        </div>
         <div>
           <label class="block font-bold mb-1">اسم المادة</label>
           <input id="newCourseName" type="text" placeholder="مثال: دوائر كهربية (Electrical Circuits)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
@@ -139,7 +143,7 @@
           <input id="newCourseCode" type="text" placeholder="مثال: ECE 101" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
         </div>
         <div>
-          <label class="block font-bold mb-1">رابط صورة خلفية البلوكة (اختياري)</label>
+          <label class="block font-bold mb-1">رابط صورة خلفية المادة (اختياري)</label>
           <input id="newCourseImg" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
         </div>
         <div class="pt-2 border-t border-slate-200 dark:border-slate-800">
@@ -150,7 +154,7 @@
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="closeModal('addCourseModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
-        <button onclick="saveNewCourse()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold">حفظ البلوكة</button>
+        <button onclick="saveNewCourse()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold">حفظ المادة</button>
       </div>
     </div>
   </div>
@@ -205,50 +209,96 @@
     const MASTER_KEY = "$2a$10$NS7KQOu3CwqoDKqWCTpYn.NCSzwbMgl/5SLlNK2eZIo4TrCZyvQN.";
     const BIN_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
 
-    const DEFAULT_HEADER = {
-      title: "أرشيف الدفعة",
-      subtitle: "كل المحاضرات والشيتات في مكان واحد",
-      badge: "د",
-      logoUrl: ""
-    };
-
-    const DEFAULT_COURSES = [
-      {
-        id: 1,
-        name: "دوائر كهربية (Electrical Circuits)",
-        code: "ECE 101",
-        coverImg: "https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?auto=format&fit=crop&w=800&q=80",
-        buttons: [
-          { label: "📂 المحاضرات (Lectures)", url: "https://drive.google.com" },
-          { label: "📝 الشيتات والحلول", url: "https://drive.google.com" },
-          { label: "🔬 المعمل (Labs)", url: "https://drive.google.com" }
-        ]
-      },
-      {
-        id: 2,
-        name: "مقاومة المواد (Mechanics of Materials)",
-        code: "MEC 102",
-        coverImg: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80",
-        buttons: [
-          { label: "📂 المحاضرات (Lectures)", url: "https://drive.google.com" },
-          { label: "📝 الشيتات والحلول", url: "https://drive.google.com" },
-          { label: "📌 ملخصات مهمة", url: "https://drive.google.com" }
-        ]
-      },
-      {
-        id: 3,
-        name: "ديناميكا حرارية (Thermodynamics)",
-        code: "MEC 103",
-        coverImg: "https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=800&q=80",
-        buttons: [
-          { label: "📂 المحاضرات (Lectures)", url: "https://drive.google.com" },
-          { label: "📝 الشيتات والحلول", url: "https://drive.google.com" }
-        ]
-      }
+    const LEVEL_TITLES = [
+      { id: "level-0", name: "المستوى الصفري", subtitle: "السنة الإعدادية / التمهيدية" },
+      { id: "level-1", name: "المستوى الأول", subtitle: "السنة الأولى الجامعية" },
+      { id: "level-2", name: "المستوى الثاني", subtitle: "السنة الثانية الجامعية" },
+      { id: "level-3", name: "المستوى الثالث", subtitle: "السنة الثالثة الجامعية" },
+      { id: "level-4", name: "المستوى الرابع", subtitle: "السنة الرابعة الجامعية" },
+      { id: "level-5", name: "المستوى الخامس", subtitle: "السنة الخامسة / التخصص" }
     ];
 
+    const DEFAULT_HEADER = {
+      title: "قسم ميكاترونيكس",
+      badge: "م",
+      logoUrl: "./logo.png"
+    };
+
+    function createEmptyHierarchy() {
+      return LEVEL_TITLES.map(lvl => ({
+        id: lvl.id,
+        name: lvl.name,
+        subtitle: lvl.subtitle,
+        terms: [
+          { id: "term-1", name: "الترم الأول", courses: [] },
+          { id: "term-2", name: "الترم الثاني", courses: [] }
+        ]
+      }));
+    }
+
+    function createDefaultHierarchy() {
+      const tree = createEmptyHierarchy();
+      const level2Term1 = tree.find(l => l.id === "level-2").terms.find(t => t.id === "term-1");
+      level2Term1.courses = [
+        {
+          id: 1,
+          name: "دوائر كهربية (Electrical Circuits)",
+          code: "ECE 101",
+          coverImg: "https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?auto=format&fit=crop&w=800&q=80",
+          buttons: [
+            { label: "📂 المحاضرات (Lectures)", url: "https://drive.google.com" },
+            { label: "📝 الشيتات والحلول", url: "https://drive.google.com" },
+            { label: "🔬 المعمل (Labs)", url: "https://drive.google.com" }
+          ]
+        },
+        {
+          id: 2,
+          name: "مقاومة المواد (Mechanics of Materials)",
+          code: "MEC 102",
+          coverImg: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80",
+          buttons: [
+            { label: "📂 المحاضرات (Lectures)", url: "https://drive.google.com" },
+            { label: "📝 الشيتات والحلول", url: "https://drive.google.com" },
+            { label: "📌 ملخصات مهمة", url: "https://drive.google.com" }
+          ]
+        },
+        {
+          id: 3,
+          name: "ديناميكا حرارية (Thermodynamics)",
+          code: "MEC 103",
+          coverImg: "https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=800&q=80",
+          buttons: [
+            { label: "📂 المحاضرات (Lectures)", url: "https://drive.google.com" },
+            { label: "📝 الشيتات والحلول", url: "https://drive.google.com" }
+          ]
+        }
+      ];
+      return tree;
+    }
+
+    function normalizeHierarchy(rawLevels) {
+      const base = createEmptyHierarchy();
+      if (!Array.isArray(rawLevels) || rawLevels.length === 0) {
+        return createDefaultHierarchy();
+      }
+      return base.map(baseLvl => {
+        const found = rawLevels.find(r => r.id === baseLvl.id);
+        if (!found) return baseLvl;
+        const terms = baseLvl.terms.map(baseTerm => {
+          const foundTerm = Array.isArray(found.terms) ? found.terms.find(t => t.id === baseTerm.id) : null;
+          return {
+            ...baseTerm,
+            courses: foundTerm && Array.isArray(foundTerm.courses) ? foundTerm.courses : []
+          };
+        });
+        return { ...baseLvl, terms };
+      });
+    }
+
     let isAdmin = false;
-    let courses = JSON.parse(JSON.stringify(DEFAULT_COURSES));
+    let selectedLevelId = null;
+    let selectedTermId = null;
+    let hierarchy = createDefaultHierarchy();
     let headerData = { ...DEFAULT_HEADER };
     let savedBg = '';
 
@@ -263,20 +313,18 @@
 
     function applyHeader() {
       const titleText = headerData.title || DEFAULT_HEADER.title;
-      const subtitleText = headerData.subtitle || DEFAULT_HEADER.subtitle;
       const badgeText = headerData.badge || DEFAULT_HEADER.badge;
       const logoUrl = (headerData.logoUrl || "").trim();
 
       document.getElementById('siteTitle').textContent = titleText;
-      document.getElementById('siteSubtitle').textContent = subtitleText;
       document.title = titleText;
 
       const badgeEl = document.getElementById('siteBadge');
       if (logoUrl) {
-        badgeEl.className = "w-11 h-11 rounded-xl bg-slate-200 dark:bg-slate-800 flex items-center justify-center shadow overflow-hidden shrink-0 border border-slate-300 dark:border-slate-700";
-        badgeEl.innerHTML = `<img src="${logoUrl}" alt="شعار الهيدر" class="w-full h-full object-cover" onerror="this.parentElement.textContent='${badgeText}'" />`;
+        badgeEl.className = "w-12 h-12 rounded-full bg-white flex items-center justify-center shadow overflow-hidden shrink-0 border border-slate-300 dark:border-slate-700";
+        badgeEl.innerHTML = `<img src="${logoUrl}" alt="${titleText}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\\'font-extrabold text-blue-600 text-lg\\'>${badgeText}</span>';" />`;
       } else {
-        badgeEl.className = "w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-lg shadow overflow-hidden shrink-0";
+        badgeEl.className = "w-12 h-12 rounded-full bg-blue-600 text-white flex items-center justify-center font-extrabold text-lg shadow overflow-hidden shrink-0";
         badgeEl.textContent = badgeText;
       }
     }
@@ -290,37 +338,37 @@
       try {
         setSyncStatus("جاري تحميل البيانات...");
         const res = await fetch(`${BIN_URL}/latest`, {
-          headers: {
-            "X-Master-Key": MASTER_KEY
-          }
+          headers: { "X-Master-Key": MASTER_KEY }
         });
         if (!res.ok) throw new Error("فشل الاتصال بالسحابة");
         const data = await res.json();
         const record = data.record || {};
 
-        if (Array.isArray(record.blocks) && record.blocks.length > 0) {
-          courses = record.blocks;
+        if (Array.isArray(record.levels) && record.levels.length > 0) {
+          hierarchy = normalizeHierarchy(record.levels);
+        } else if (Array.isArray(record.blocks) && record.blocks.length > 0) {
+          hierarchy = createDefaultHierarchy();
+          hierarchy.find(l => l.id === "level-2").terms.find(t => t.id === "term-1").courses = record.blocks;
         } else {
-          courses = JSON.parse(JSON.stringify(DEFAULT_COURSES));
+          hierarchy = createDefaultHierarchy();
         }
 
         headerData = {
           title: (record.header && record.header.title) || DEFAULT_HEADER.title,
-          subtitle: (record.header && record.header.subtitle) || DEFAULT_HEADER.subtitle,
           badge: (record.header && record.header.badge) || DEFAULT_HEADER.badge,
-          logoUrl: (record.header && record.header.logoUrl) || ""
+          logoUrl: (record.header && record.header.logoUrl) || DEFAULT_HEADER.logoUrl
         };
 
         savedBg = record.bg || '';
         applyHeader();
         applySavedBg();
-        renderCourses();
+        renderView();
         setSyncStatus("متصل بالسحابة ✓");
       } catch (err) {
         console.error(err);
         applyHeader();
         applySavedBg();
-        renderCourses();
+        renderView();
         setSyncStatus("تعذر التزامن - وضع محلي", true);
       }
     }
@@ -335,7 +383,7 @@
             "X-Master-Key": MASTER_KEY
           },
           body: JSON.stringify({
-            blocks: courses,
+            levels: hierarchy,
             header: headerData,
             bg: savedBg
           })
@@ -349,79 +397,160 @@
       }
     }
 
-    function openHeaderModal() {
-      document.getElementById('editSiteTitle').value = headerData.title || "";
-      document.getElementById('editSiteSubtitle').value = headerData.subtitle || "";
-      document.getElementById('editSiteLogoUrl').value = headerData.logoUrl || "";
-      document.getElementById('editSiteBadge').value = headerData.badge || "";
-      document.getElementById('headerModal').classList.remove('hidden');
+    function getCurrentLevel() {
+      return hierarchy.find(l => l.id === selectedLevelId) || null;
     }
 
-    async function saveHeaderSettings() {
-      const newTitle = document.getElementById('editSiteTitle').value.trim();
-      const newSubtitle = document.getElementById('editSiteSubtitle').value.trim();
-      const newLogoUrl = document.getElementById('editSiteLogoUrl').value.trim();
-      const newBadge = document.getElementById('editSiteBadge').value.trim();
-
-      headerData = {
-        title: newTitle || DEFAULT_HEADER.title,
-        subtitle: newSubtitle || DEFAULT_HEADER.subtitle,
-        logoUrl: newLogoUrl,
-        badge: newBadge || (newTitle ? newTitle.charAt(0) : DEFAULT_HEADER.badge)
-      };
-
-      applyHeader();
-      closeModal('headerModal');
-      await saveData();
+    function getCurrentTerm() {
+      const lvl = getCurrentLevel();
+      if (!lvl) return null;
+      return lvl.terms.find(t => t.id === selectedTermId) || null;
     }
 
-    async function setSiteBg(url) {
-      savedBg = url.trim();
-      applySavedBg();
-      await saveData();
-      closeModal('bgModal');
+    function goHome() {
+      selectedLevelId = null;
+      selectedTermId = null;
+      renderView();
     }
 
-    function toggleDarkMode() {
-      document.documentElement.classList.toggle('dark');
+    function selectLevel(levelId) {
+      selectedLevelId = levelId;
+      selectedTermId = null;
+      renderView();
     }
 
-    function toggleAdminMode() {
-      const btn = document.getElementById('adminToggleBtn');
-      const toolbar = document.getElementById('adminToolbar');
+    function selectTerm(termId) {
+      selectedTermId = termId;
+      renderView();
+    }
 
-      if (isAdmin) {
-        isAdmin = false;
-        btn.textContent = '🔑 وضع الأدمن: مقفول';
-        btn.classList.replace('bg-amber-500', 'bg-amber-500/15');
-        btn.classList.replace('text-white', 'text-amber-700');
-        toolbar.classList.add('hidden');
-        renderCourses();
+    function goBack() {
+      if (selectedTermId) {
+        selectedTermId = null;
+      } else if (selectedLevelId) {
+        selectedLevelId = null;
+      }
+      renderView();
+    }
+
+    function renderNavigation() {
+      const breadcrumb = document.getElementById('breadcrumbBar');
+      const backContainer = document.getElementById('backBtnContainer');
+      const currentLevel = getCurrentLevel();
+      const currentTerm = getCurrentTerm();
+
+      let parts = [`<button onclick="goHome()" class="text-blue-600 dark:text-blue-400 hover:underline">🏠 المستويات</button>`];
+      if (currentLevel) {
+        parts.push(`<span class="text-slate-400">/</span>`);
+        parts.push(`<button onclick="selectLevel('${currentLevel.id}')" class="${currentTerm ? 'text-blue-600 dark:text-blue-400 hover:underline' : 'text-slate-800 dark:text-slate-100'}">${currentLevel.name}</button>`);
+      }
+      if (currentTerm) {
+        parts.push(`<span class="text-slate-400">/</span>`);
+        parts.push(`<span class="text-slate-800 dark:text-slate-100">${currentTerm.name}</span>`);
+      }
+      breadcrumb.innerHTML = parts.join(' ');
+
+      if (currentLevel || currentTerm) {
+        backContainer.innerHTML = `<button onclick="goBack()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-extrabold transition">← رجوع</button>`;
+      } else {
+        backContainer.innerHTML = '';
+      }
+
+      const hint = document.getElementById('adminContextHint');
+      if (currentLevel && currentTerm) {
+        hint.textContent = `أنت الآن داخل: ${currentLevel.name} ← ${currentTerm.name} (أي مادة هتضيفها هنا هتظهر في هذا الترم).`;
+      } else if (currentLevel) {
+        hint.textContent = `أنت الآن داخل: ${currentLevel.name} — اختر الترم الأول أو الترم الثاني أو أضف مادة لأي ترم.`;
+      } else {
+        hint.textContent = `اختر المستوى الدراسي ثم الترم لإضافة مواد جديدة بداخله.`;
+      }
+    }
+
+    function renderView() {
+      renderNavigation();
+      const grid = document.getElementById('viewGrid');
+      const searchContainer = document.getElementById('searchContainer');
+      const currentLevel = getCurrentLevel();
+      const currentTerm = getCurrentTerm();
+
+      grid.innerHTML = '';
+
+      if (!currentLevel) {
+        searchContainer.classList.add('hidden');
+        grid.className = "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5";
+
+        hierarchy.forEach(lvl => {
+          const totalCourses = lvl.terms.reduce((acc, t) => acc + t.courses.length, 0);
+          const card = document.createElement('button');
+          card.onclick = () => selectLevel(lvl.id);
+          card.className = "text-right bg-white dark:bg-slate-900 hover:border-blue-500 dark:hover:border-blue-500 rounded-2xl p-5 shadow-md border border-slate-200 dark:border-slate-800 transition flex flex-col justify-between gap-4 group";
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-2.5 py-1 rounded-lg bg-blue-600/15 text-blue-700 dark:text-blue-300 text-xs font-extrabold">
+                  ترم 1 + ترم 2
+                </span>
+                <span class="text-xs font-bold text-slate-400 group-hover:text-blue-500 transition">← فتح</span>
+              </div>
+              <h3 class="font-extrabold text-lg text-slate-800 dark:text-slate-100">${lvl.name}</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${lvl.subtitle}</p>
+            </div>
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400">
+              <span>إجمالي المواد المسجلة</span>
+              <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">${totalCourses}</span>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
         return;
       }
 
-      const entered = prompt("أدخل باسوورد الأدمن:");
-      if (entered === null) return;
-      if (entered === ADMIN_PIN) {
-        isAdmin = true;
-        btn.textContent = '🔓 وضع الأدمن: شغال';
-        btn.classList.replace('bg-amber-500/15', 'bg-amber-500');
-        btn.classList.replace('text-amber-700', 'text-white');
-        toolbar.classList.remove('hidden');
-        renderCourses();
-      } else {
-        alert("الباسوورد غلط!");
+      if (!currentTerm) {
+        searchContainer.classList.add('hidden');
+        grid.className = "grid grid-cols-1 md:grid-cols-2 gap-5";
+
+        currentLevel.terms.forEach(term => {
+          const card = document.createElement('button');
+          card.onclick = () => selectTerm(term.id);
+          card.className = "text-right bg-white dark:bg-slate-900 hover:border-emerald-500 dark:hover:border-emerald-500 rounded-2xl p-6 shadow-md border border-slate-200 dark:border-slate-800 transition flex flex-col justify-between gap-4 group";
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-3 py-1 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold">
+                  ${currentLevel.name}
+                </span>
+                <span class="text-xs font-bold text-slate-400 group-hover:text-emerald-500 transition">عرض المواد ←</span>
+              </div>
+              <h3 class="font-extrabold text-xl text-slate-800 dark:text-slate-100">${term.name}</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">اضغط لفتح مواد ${term.name} وتقسيماتها</p>
+            </div>
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400">
+              <span>عدد المواد في الترم</span>
+              <span class="px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">${term.courses.length}</span>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+        return;
       }
-    }
 
-    function renderCourses() {
-      const grid = document.getElementById('coursesGrid');
-      const query = document.getElementById('searchInput').value.toLowerCase();
-      grid.innerHTML = '';
+      searchContainer.classList.remove('hidden');
+      grid.className = "grid grid-cols-1 md:grid-cols-2 gap-5";
+      const query = (document.getElementById('searchInput').value || '').toLowerCase();
 
-      const filtered = courses.filter(c =>
+      const filtered = currentTerm.courses.filter(c =>
         c.name.toLowerCase().includes(query) || c.code.toLowerCase().includes(query)
       );
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white dark:bg-slate-900 rounded-2xl p-8 text-center border border-slate-200 dark:border-slate-800 space-y-2">
+            <p class="font-extrabold text-base text-slate-700 dark:text-slate-200">لا توجد مواد مضافة في ${currentTerm.name} لـ ${currentLevel.name} حتى الآن</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">يمكنك تفعيل admin والضغط على (+ إضافة مادة جديدة) لإضافة المواد هنا.</p>
+          </div>
+        `;
+        return;
+      }
 
       filtered.forEach(course => {
         const coverStyle = course.coverImg
@@ -470,15 +599,67 @@
       });
     }
 
-    function openAddCourseModal() { document.getElementById('addCourseModal').classList.remove('hidden'); }
-    function openBgModal() { document.getElementById('bgModal').classList.remove('hidden'); }
+    function openHeaderModal() {
+      document.getElementById('editSiteTitle').value = headerData.title || "";
+      document.getElementById('editSiteLogoUrl').value = headerData.logoUrl || "";
+      document.getElementById('editSiteBadge').value = headerData.badge || "";
+      document.getElementById('headerModal').classList.remove('hidden');
+    }
+
+    async function saveHeaderSettings() {
+      const newTitle = document.getElementById('editSiteTitle').value.trim();
+      const newLogoUrl = document.getElementById('editSiteLogoUrl').value.trim();
+      const newBadge = document.getElementById('editSiteBadge').value.trim();
+
+      headerData = {
+        title: newTitle || DEFAULT_HEADER.title,
+        logoUrl: newLogoUrl,
+        badge: newBadge || (newTitle ? newTitle.charAt(0) : DEFAULT_HEADER.badge)
+      };
+
+      applyHeader();
+      closeModal('headerModal');
+      await saveData();
+    }
+
+    function populateLevelSelect() {
+      const lvlSelect = document.getElementById('modalLevelSelect');
+      lvlSelect.innerHTML = hierarchy.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+      lvlSelect.value = selectedLevelId || hierarchy[0].id;
+      populateTermSelect();
+    }
+
+    function populateTermSelect() {
+      const lvlId = document.getElementById('modalLevelSelect').value;
+      const lvl = hierarchy.find(l => l.id === lvlId) || hierarchy[0];
+      const termSelect = document.getElementById('modalTermSelect');
+      termSelect.innerHTML = lvl.terms.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+      if (selectedTermId && lvl.terms.some(t => t.id === selectedTermId)) {
+        termSelect.value = selectedTermId;
+      }
+    }
+
+    function openAddCourseModal() {
+      populateLevelSelect();
+      document.getElementById('addCourseModal').classList.remove('hidden');
+    }
+
+    function openBgModal() {
+      document.getElementById('bgModal').classList.remove('hidden');
+    }
+
     function openAddButtonModal(courseId) {
       document.getElementById('targetCourseId').value = courseId;
       document.getElementById('addButtonModal').classList.remove('hidden');
     }
-    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
 
     async function saveNewCourse() {
+      const lvlId = document.getElementById('modalLevelSelect').value;
+      const termId = document.getElementById('modalTermSelect').value;
       const name = document.getElementById('newCourseName').value.trim();
       const code = document.getElementById('newCourseCode').value.trim() || 'NEW';
       const coverImg = document.getElementById('newCourseImg').value.trim();
@@ -487,9 +668,16 @@
 
       if (!name) return alert('اكتب اسم المادة الأول');
 
+      const lvl = hierarchy.find(l => l.id === lvlId);
+      const term = lvl ? lvl.terms.find(t => t.id === termId) : null;
+      if (!term) return alert('تعذر تحديد المستوى أو الترم');
+
       const buttons = firstLabel ? [{ label: firstLabel, url: firstUrl }] : [];
-      courses.push({ id: Date.now(), name, code, coverImg, buttons });
-      renderCourses();
+      term.courses.push({ id: Date.now(), name, code, coverImg, buttons });
+
+      selectedLevelId = lvlId;
+      selectedTermId = termId;
+      renderView();
       closeModal('addCourseModal');
       await saveData();
 
@@ -501,16 +689,19 @@
     }
 
     async function saveNewButton() {
+      const currentTerm = getCurrentTerm();
+      if (!currentTerm) return;
+
       const courseId = Number(document.getElementById('targetCourseId').value);
       const label = document.getElementById('newBtnLabel').value.trim();
       const url = document.getElementById('newBtnUrl').value.trim() || 'https://drive.google.com';
 
       if (!label) return alert('اكتب اسم الزرار الأول');
 
-      const course = courses.find(c => c.id === courseId);
+      const course = currentTerm.courses.find(c => c.id === courseId);
       if (course) {
         course.buttons.push({ label, url });
-        renderCourses();
+        renderView();
         await saveData();
       }
       closeModal('addButtonModal');
@@ -519,30 +710,70 @@
     }
 
     async function deleteCourse(id) {
-      if (!confirm('متأكد إنك عايز تمسح بلوكة المادة دي؟')) return;
-      courses = courses.filter(c => c.id !== id);
-      renderCourses();
+      const currentTerm = getCurrentTerm();
+      if (!currentTerm) return;
+      if (!confirm('متأكد إنك عايز تمسح المادة دي من الترم؟')) return;
+
+      currentTerm.courses = currentTerm.courses.filter(c => c.id !== id);
+      renderView();
       await saveData();
     }
 
     async function deleteButton(courseId, btnIdx) {
-      const course = courses.find(c => c.id === courseId);
+      const currentTerm = getCurrentTerm();
+      if (!currentTerm) return;
+
+      const course = currentTerm.courses.find(c => c.id === courseId);
       if (course) {
         course.buttons.splice(btnIdx, 1);
-        renderCourses();
+        renderView();
         await saveData();
       }
     }
 
     async function resetDemoData() {
-      if (!confirm('هيرجع المواد والهيدر الافتراضي ويمسح التعديلات اللي على السحابة، متأكد؟')) return;
-      courses = JSON.parse(JSON.stringify(DEFAULT_COURSES));
+      if (!confirm('هيرجع المستويات والترمات والعنوان الافتراضي ويمسح التعديلات اللي على السحابة، متأكد؟')) return;
+      hierarchy = createDefaultHierarchy();
       headerData = { ...DEFAULT_HEADER };
       savedBg = '';
+      selectedLevelId = null;
+      selectedTermId = null;
       applyHeader();
       applySavedBg();
-      renderCourses();
+      renderView();
       await saveData();
+    }
+
+    function toggleDarkMode() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    function toggleAdminMode() {
+      const btn = document.getElementById('adminToggleBtn');
+      const toolbar = document.getElementById('adminToolbar');
+
+      if (isAdmin) {
+        isAdmin = false;
+        btn.textContent = 'admin';
+        btn.classList.replace('bg-amber-500', 'bg-amber-500/15');
+        btn.classList.replace('text-white', 'text-amber-700');
+        toolbar.classList.add('hidden');
+        renderView();
+        return;
+      }
+
+      const entered = prompt("أدخل باسوورد admin:");
+      if (entered === null) return;
+      if (entered === ADMIN_PIN) {
+        isAdmin = true;
+        btn.textContent = 'admin ✓';
+        btn.classList.replace('bg-amber-500/15', 'bg-amber-500');
+        btn.classList.replace('text-amber-700', 'text-white');
+        toolbar.classList.remove('hidden');
+        renderView();
+      } else {
+        alert("الباسوورد غلط!");
+      }
     }
 
     loadFromCloud();
