@@ -30,7 +30,7 @@
   <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
     <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div id="siteBadge" class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-lg shadow">
+        <div id="siteBadge" class="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-lg shadow overflow-hidden shrink-0">
           د
         </div>
         <div>
@@ -73,7 +73,7 @@
             + إضافة بلوكة مادة جديدة
           </button>
           <button onclick="openHeaderModal()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 shadow transition">
-            ✏️ تعديل العنوان والوصف
+            ✏️ تعديل الهيدر والصورة
           </button>
           <button onclick="openBgModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold hover:bg-slate-700 shadow transition">
             🖼️ تغيير خلفية الموقع
@@ -95,21 +95,26 @@
     <div id="coursesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
   </main>
 
-  <!-- نافذة تعديل العنوان والوصف -->
+  <!-- نافذة تعديل الهيدر والصورة -->
   <div id="headerModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
-      <h3 class="font-extrabold text-lg">تعديل عنوان الموقع والوصف</h3>
+      <h3 class="font-extrabold text-lg">تعديل الهيدر والصورة</h3>
       <div class="space-y-3 text-sm">
         <div>
-          <label class="block font-bold mb-1">العنوان الرئيسي</label>
+          <label class="block font-bold mb-1">العنوان الرئيسي في الهيدر</label>
           <input id="editSiteTitle" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
         </div>
         <div>
-          <label class="block font-bold mb-1">الوصف المختصر</label>
+          <label class="block font-bold mb-1">الوصف المختصر تحت العنوان</label>
           <input id="editSiteSubtitle" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
         </div>
         <div>
-          <label class="block font-bold mb-1">حرف أو رمز الشعار المربع (اختياري)</label>
+          <label class="block font-bold mb-1">رابط صورة الهيدر / الشعار (اختياري)</label>
+          <input id="editSiteLogoUrl" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+          <p class="text-[11px] text-slate-500 mt-1">لو حطيت رابط صورة هتظهر مكان المربع الأزرق؛ لو سبته فاضي هيظهر الحرف/الرمز.</p>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">حرف أو رمز الشعار (لو مفيش صورة)</label>
           <input id="editSiteBadge" type="text" maxlength="2" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
         </div>
       </div>
@@ -203,7 +208,8 @@
     const DEFAULT_HEADER = {
       title: "أرشيف الدفعة",
       subtitle: "كل المحاضرات والشيتات في مكان واحد",
-      badge: "د"
+      badge: "د",
+      logoUrl: ""
     };
 
     const DEFAULT_COURSES = [
@@ -256,10 +262,23 @@
     }
 
     function applyHeader() {
-      document.getElementById('siteTitle').textContent = headerData.title || DEFAULT_HEADER.title;
-      document.getElementById('siteSubtitle').textContent = headerData.subtitle || DEFAULT_HEADER.subtitle;
-      document.getElementById('siteBadge').textContent = headerData.badge || DEFAULT_HEADER.badge;
-      document.title = headerData.title || "بوابة الدفعة الأكاديمية";
+      const titleText = headerData.title || DEFAULT_HEADER.title;
+      const subtitleText = headerData.subtitle || DEFAULT_HEADER.subtitle;
+      const badgeText = headerData.badge || DEFAULT_HEADER.badge;
+      const logoUrl = (headerData.logoUrl || "").trim();
+
+      document.getElementById('siteTitle').textContent = titleText;
+      document.getElementById('siteSubtitle').textContent = subtitleText;
+      document.title = titleText;
+
+      const badgeEl = document.getElementById('siteBadge');
+      if (logoUrl) {
+        badgeEl.className = "w-11 h-11 rounded-xl bg-slate-200 dark:bg-slate-800 flex items-center justify-center shadow overflow-hidden shrink-0 border border-slate-300 dark:border-slate-700";
+        badgeEl.innerHTML = `<img src="${logoUrl}" alt="شعار الهيدر" class="w-full h-full object-cover" onerror="this.parentElement.textContent='${badgeText}'" />`;
+      } else {
+        badgeEl.className = "w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-lg shadow overflow-hidden shrink-0";
+        badgeEl.textContent = badgeText;
+      }
     }
 
     function applySavedBg() {
@@ -288,7 +307,8 @@
         headerData = {
           title: (record.header && record.header.title) || DEFAULT_HEADER.title,
           subtitle: (record.header && record.header.subtitle) || DEFAULT_HEADER.subtitle,
-          badge: (record.header && record.header.badge) || DEFAULT_HEADER.badge
+          badge: (record.header && record.header.badge) || DEFAULT_HEADER.badge,
+          logoUrl: (record.header && record.header.logoUrl) || ""
         };
 
         savedBg = record.bg || '';
@@ -330,20 +350,23 @@
     }
 
     function openHeaderModal() {
-      document.getElementById('editSiteTitle').value = headerData.title;
-      document.getElementById('editSiteSubtitle').value = headerData.subtitle;
-      document.getElementById('editSiteBadge').value = headerData.badge;
+      document.getElementById('editSiteTitle').value = headerData.title || "";
+      document.getElementById('editSiteSubtitle').value = headerData.subtitle || "";
+      document.getElementById('editSiteLogoUrl').value = headerData.logoUrl || "";
+      document.getElementById('editSiteBadge').value = headerData.badge || "";
       document.getElementById('headerModal').classList.remove('hidden');
     }
 
     async function saveHeaderSettings() {
       const newTitle = document.getElementById('editSiteTitle').value.trim();
       const newSubtitle = document.getElementById('editSiteSubtitle').value.trim();
+      const newLogoUrl = document.getElementById('editSiteLogoUrl').value.trim();
       const newBadge = document.getElementById('editSiteBadge').value.trim();
 
       headerData = {
         title: newTitle || DEFAULT_HEADER.title,
         subtitle: newSubtitle || DEFAULT_HEADER.subtitle,
+        logoUrl: newLogoUrl,
         badge: newBadge || (newTitle ? newTitle.charAt(0) : DEFAULT_HEADER.badge)
       };
 
@@ -512,7 +535,7 @@
     }
 
     async function resetDemoData() {
-      if (!confirm('هيرجع المواد والعنوان الافتراضي ويمسح التعديلات اللي على السحابة، متأكد؟')) return;
+      if (!confirm('هيرجع المواد والهيدر الافتراضي ويمسح التعديلات اللي على السحابة، متأكد؟')) return;
       courses = JSON.parse(JSON.stringify(DEFAULT_COURSES));
       headerData = { ...DEFAULT_HEADER };
       savedBg = '';
