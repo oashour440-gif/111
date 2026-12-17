@@ -66,7 +66,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="font-extrabold text-amber-800 dark:text-amber-300 text-base">لوحة تحكم admin</h2>
-          <p id="adminContextHint" class="text-xs text-amber-700/80 dark:text-amber-400/80">اختر مستوى ثم ترم لإضافة مواد جديدة بداخله.</p>
+          <p id="adminContextHint" class="text-xs text-amber-700/80 dark:text-amber-400/80">دوس على أي زرار تعديل لتغيير النصوص والروابط فوراً.</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button onclick="openAddCourseModal()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 shadow transition">
@@ -94,6 +94,79 @@
     <!-- منطقة العرض الديناميكية (المستويات / الترمات / المواد) -->
     <div id="viewGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5"></div>
   </main>
+
+  <!-- نافذة تعديل مستوى أو ترم -->
+  <div id="editNodeModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
+      <h3 id="editNodeModalTitle" class="font-extrabold text-lg">تعديل الاسم</h3>
+      <input type="hidden" id="editNodeType" />
+      <input type="hidden" id="editNodeLevelId" />
+      <input type="hidden" id="editNodeTermId" />
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block font-bold mb-1">الاسم</label>
+          <input id="editNodeName" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+        </div>
+        <div id="editNodeSubtitleWrap">
+          <label class="block font-bold mb-1">الوصف المختصر</label>
+          <input id="editNodeSubtitle" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('editNodeModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
+        <button onclick="saveNodeEdit()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold">حفظ التعديل</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تعديل مادة موجودة -->
+  <div id="editCourseModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
+      <h3 class="font-extrabold text-lg">تعديل بيانات المادة</h3>
+      <input type="hidden" id="editCourseId" />
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block font-bold mb-1">اسم المادة</label>
+          <input id="editCourseName" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">كود المادة</label>
+          <input id="editCourseCode" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">رابط صورة خلفية المادة (اختياري)</label>
+          <input id="editCourseImg" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('editCourseModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
+        <button onclick="saveCourseEdit()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold">حفظ المادة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تعديل زرار تقسيمة موجود -->
+  <div id="editButtonModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
+      <h3 class="font-extrabold text-lg">تعديل زرار التقسيمة</h3>
+      <input type="hidden" id="editBtnCourseId" />
+      <input type="hidden" id="editBtnIndex" />
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block font-bold mb-1">اسم الزرار</label>
+          <input id="editBtnLabel" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">رابط Google Drive</label>
+          <input id="editBtnUrl" type="url" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('editButtonModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
+        <button onclick="saveButtonEdit()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold">حفظ الزرار</button>
+      </div>
+    </div>
+  </div>
 
   <!-- نافذة تعديل العنوان والصورة -->
   <div id="headerModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
@@ -288,10 +361,16 @@
           const foundTerm = Array.isArray(found.terms) ? found.terms.find(t => t.id === baseTerm.id) : null;
           return {
             ...baseTerm,
+            name: (foundTerm && foundTerm.name) || baseTerm.name,
             courses: foundTerm && Array.isArray(foundTerm.courses) ? foundTerm.courses : []
           };
         });
-        return { ...baseLvl, terms };
+        return {
+          ...baseLvl,
+          name: found.name || baseLvl.name,
+          subtitle: found.subtitle || baseLvl.subtitle,
+          terms
+        };
       });
     }
 
@@ -458,12 +537,137 @@
 
       const hint = document.getElementById('adminContextHint');
       if (currentLevel && currentTerm) {
-        hint.textContent = `أنت الآن داخل: ${currentLevel.name} ← ${currentTerm.name} (أي مادة هتضيفها هنا هتظهر في هذا الترم).`;
+        hint.textContent = `أنت الآن داخل: ${currentLevel.name} ← ${currentTerm.name} — تقدر تعدل أي مادة أو زرار بصباعك مباشرة.`;
       } else if (currentLevel) {
-        hint.textContent = `أنت الآن داخل: ${currentLevel.name} — اختر الترم الأول أو الترم الثاني أو أضف مادة لأي ترم.`;
+        hint.textContent = `أنت الآن داخل: ${currentLevel.name} — دوس على ✏️ تعديل لأي ترم لتغيير اسمه أو افتحه لإضافة مواد.`;
       } else {
-        hint.textContent = `اختر المستوى الدراسي ثم الترم لإضافة مواد جديدة بداخله.`;
+        hint.textContent = `دوس على ✏️ تعديل لأي مستوى لتغيير اسمه أو وصفه، أو افتحه للدخول للترمات.`;
       }
+    }
+
+    function openEditLevelModal(event, levelId) {
+      event.stopPropagation();
+      const lvl = hierarchy.find(l => l.id === levelId);
+      if (!lvl) return;
+
+      document.getElementById('editNodeModalTitle').textContent = 'تعديل المستوى';
+      document.getElementById('editNodeType').value = 'level';
+      document.getElementById('editNodeLevelId').value = levelId;
+      document.getElementById('editNodeTermId').value = '';
+      document.getElementById('editNodeName').value = lvl.name;
+      document.getElementById('editNodeSubtitle').value = lvl.subtitle || '';
+      document.getElementById('editNodeSubtitleWrap').classList.remove('hidden');
+      document.getElementById('editNodeModal').classList.remove('hidden');
+    }
+
+    function openEditTermModal(event, levelId, termId) {
+      event.stopPropagation();
+      const lvl = hierarchy.find(l => l.id === levelId);
+      const term = lvl ? lvl.terms.find(t => t.id === termId) : null;
+      if (!term) return;
+
+      document.getElementById('editNodeModalTitle').textContent = 'تعديل اسم الترم';
+      document.getElementById('editNodeType').value = 'term';
+      document.getElementById('editNodeLevelId').value = levelId;
+      document.getElementById('editNodeTermId').value = termId;
+      document.getElementById('editNodeName').value = term.name;
+      document.getElementById('editNodeSubtitle').value = '';
+      document.getElementById('editNodeSubtitleWrap').classList.add('hidden');
+      document.getElementById('editNodeModal').classList.remove('hidden');
+    }
+
+    async function saveNodeEdit() {
+      const type = document.getElementById('editNodeType').value;
+      const levelId = document.getElementById('editNodeLevelId').value;
+      const termId = document.getElementById('editNodeTermId').value;
+      const newName = document.getElementById('editNodeName').value.trim();
+      const newSubtitle = document.getElementById('editNodeSubtitle').value.trim();
+
+      if (!newName) return alert('اكتب الاسم الأول');
+
+      const lvl = hierarchy.find(l => l.id === levelId);
+      if (!lvl) return;
+
+      if (type === 'level') {
+        lvl.name = newName;
+        if (newSubtitle) lvl.subtitle = newSubtitle;
+      } else if (type === 'term') {
+        const term = lvl.terms.find(t => t.id === termId);
+        if (term) term.name = newName;
+      }
+
+      renderView();
+      closeModal('editNodeModal');
+      await saveData();
+    }
+
+    function openEditCourseModal(courseId) {
+      const currentTerm = getCurrentTerm();
+      if (!currentTerm) return;
+      const course = currentTerm.courses.find(c => c.id === courseId);
+      if (!course) return;
+
+      document.getElementById('editCourseId').value = course.id;
+      document.getElementById('editCourseName').value = course.name;
+      document.getElementById('editCourseCode').value = course.code;
+      document.getElementById('editCourseImg').value = course.coverImg || '';
+      document.getElementById('editCourseModal').classList.remove('hidden');
+    }
+
+    async function saveCourseEdit() {
+      const currentTerm = getCurrentTerm();
+      if (!currentTerm) return;
+      const courseId = Number(document.getElementById('editCourseId').value);
+      const course = currentTerm.courses.find(c => c.id === courseId);
+      if (!course) return;
+
+      const newName = document.getElementById('editCourseName').value.trim();
+      const newCode = document.getElementById('editCourseCode').value.trim() || course.code;
+      const newImg = document.getElementById('editCourseImg').value.trim();
+
+      if (!newName) return alert('اكتب اسم المادة الأول');
+
+      course.name = newName;
+      course.code = newCode;
+      course.coverImg = newImg;
+
+      renderView();
+      closeModal('editCourseModal');
+      await saveData();
+    }
+
+    function openEditButtonModal(courseId, btnIdx) {
+      const currentTerm = getCurrentTerm();
+      if (!currentTerm) return;
+      const course = currentTerm.courses.find(c => c.id === courseId);
+      if (!course || !course.buttons[btnIdx]) return;
+
+      const btn = course.buttons[btnIdx];
+      document.getElementById('editBtnCourseId').value = courseId;
+      document.getElementById('editBtnIndex').value = btnIdx;
+      document.getElementById('editBtnLabel').value = btn.label;
+      document.getElementById('editBtnUrl').value = btn.url;
+      document.getElementById('editButtonModal').classList.remove('hidden');
+    }
+
+    async function saveButtonEdit() {
+      const currentTerm = getCurrentTerm();
+      if (!currentTerm) return;
+      const courseId = Number(document.getElementById('editBtnCourseId').value);
+      const btnIdx = Number(document.getElementById('editBtnIndex').value);
+      const course = currentTerm.courses.find(c => c.id === courseId);
+      if (!course || !course.buttons[btnIdx]) return;
+
+      const newLabel = document.getElementById('editBtnLabel').value.trim();
+      const newUrl = document.getElementById('editBtnUrl').value.trim() || course.buttons[btnIdx].url;
+
+      if (!newLabel) return alert('اكتب اسم الزرار الأول');
+
+      course.buttons[btnIdx] = { label: newLabel, url: newUrl };
+
+      renderView();
+      closeModal('editButtonModal');
+      await saveData();
     }
 
     function renderView() {
@@ -475,22 +679,26 @@
 
       grid.innerHTML = '';
 
+      // 1. عرض المستويات (الصفري إلى الخامس)
       if (!currentLevel) {
         searchContainer.classList.add('hidden');
         grid.className = "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5";
 
         hierarchy.forEach(lvl => {
           const totalCourses = lvl.terms.reduce((acc, t) => acc + t.courses.length, 0);
-          const card = document.createElement('button');
+          const card = document.createElement('div');
           card.onclick = () => selectLevel(lvl.id);
-          card.className = "text-right bg-white dark:bg-slate-900 hover:border-blue-500 dark:hover:border-blue-500 rounded-2xl p-5 shadow-md border border-slate-200 dark:border-slate-800 transition flex flex-col justify-between gap-4 group";
+          card.className = "cursor-pointer text-right bg-white dark:bg-slate-900 hover:border-blue-500 dark:hover:border-blue-500 rounded-2xl p-5 shadow-md border border-slate-200 dark:border-slate-800 transition flex flex-col justify-between gap-4 group";
           card.innerHTML = `
             <div>
               <div class="flex items-center justify-between gap-2 mb-3">
                 <span class="px-2.5 py-1 rounded-lg bg-blue-600/15 text-blue-700 dark:text-blue-300 text-xs font-extrabold">
-                  ترم 1 + ترم 2
+                  ${lvl.terms.length} ترمات
                 </span>
-                <span class="text-xs font-bold text-slate-400 group-hover:text-blue-500 transition">← فتح</span>
+                <div class="flex items-center gap-1.5">
+                  ${isAdmin ? `<button type="button" onclick="openEditLevelModal(event, '${lvl.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white text-xs font-extrabold transition">✏️ تعديل</button>` : ''}
+                  <span class="text-xs font-bold text-slate-400 group-hover:text-blue-500 transition">← فتح</span>
+                </div>
               </div>
               <h3 class="font-extrabold text-lg text-slate-800 dark:text-slate-100">${lvl.name}</h3>
               <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${lvl.subtitle}</p>
@@ -505,21 +713,25 @@
         return;
       }
 
+      // 2. عرض الترمات داخل المستوى المختار
       if (!currentTerm) {
         searchContainer.classList.add('hidden');
         grid.className = "grid grid-cols-1 md:grid-cols-2 gap-5";
 
         currentLevel.terms.forEach(term => {
-          const card = document.createElement('button');
+          const card = document.createElement('div');
           card.onclick = () => selectTerm(term.id);
-          card.className = "text-right bg-white dark:bg-slate-900 hover:border-emerald-500 dark:hover:border-emerald-500 rounded-2xl p-6 shadow-md border border-slate-200 dark:border-slate-800 transition flex flex-col justify-between gap-4 group";
+          card.className = "cursor-pointer text-right bg-white dark:bg-slate-900 hover:border-emerald-500 dark:hover:border-emerald-500 rounded-2xl p-6 shadow-md border border-slate-200 dark:border-slate-800 transition flex flex-col justify-between gap-4 group";
           card.innerHTML = `
             <div>
               <div class="flex items-center justify-between gap-2 mb-3">
                 <span class="px-3 py-1 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold">
                   ${currentLevel.name}
                 </span>
-                <span class="text-xs font-bold text-slate-400 group-hover:text-emerald-500 transition">عرض المواد ←</span>
+                <div class="flex items-center gap-1.5">
+                  ${isAdmin ? `<button type="button" onclick="openEditTermModal(event, '${currentLevel.id}', '${term.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white text-xs font-extrabold transition">✏️ تعديل</button>` : ''}
+                  <span class="text-xs font-bold text-slate-400 group-hover:text-emerald-500 transition">عرض المواد ←</span>
+                </div>
               </div>
               <h3 class="font-extrabold text-xl text-slate-800 dark:text-slate-100">${term.name}</h3>
               <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">اضغط لفتح مواد ${term.name} وتقسيماتها</p>
@@ -534,6 +746,7 @@
         return;
       }
 
+      // 3. عرض مواد الترم المختار
       searchContainer.classList.remove('hidden');
       grid.className = "grid grid-cols-1 md:grid-cols-2 gap-5";
       const query = (document.getElementById('searchInput').value || '').toLowerCase();
@@ -564,7 +777,10 @@
               <span>${btn.label}</span>
               <span class="text-xs opacity-75">↗</span>
             </a>
-            ${isAdmin ? `<button onclick="deleteButton(${course.id}, ${idx})" title="حذف الزرار" class="px-2.5 py-2.5 rounded-xl bg-red-500/15 text-red-600 hover:bg-red-600 hover:text-white text-xs font-bold transition">✕</button>` : ''}
+            ${isAdmin ? `
+              <button type="button" onclick="openEditButtonModal(${course.id}, ${idx})" title="تعديل الزرار" class="px-2.5 py-2.5 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white text-xs font-bold transition">✏️</button>
+              <button type="button" onclick="deleteButton(${course.id}, ${idx})" title="حذف الزرار" class="px-2.5 py-2.5 rounded-xl bg-red-500/15 text-red-600 hover:bg-red-600 hover:text-white text-xs font-bold transition">✕</button>
+            ` : ''}
           </div>
         `).join('');
 
@@ -579,7 +795,12 @@
                 </span>
                 <h3 class="font-extrabold text-lg leading-snug">${course.name}</h3>
               </div>
-              ${isAdmin ? `<button onclick="deleteCourse(${course.id})" class="px-2.5 py-1 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-700">حذف المادة</button>` : ''}
+              ${isAdmin ? `
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="openEditCourseModal(${course.id})" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">✏️ تعديل</button>
+                  <button type="button" onclick="deleteCourse(${course.id})" class="px-2.5 py-1 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-700">حذف</button>
+                </div>
+              ` : ''}
             </div>
           </div>
 
@@ -588,7 +809,7 @@
               ${buttonsHtml}
             </div>
             ${isAdmin ? `
-              <button onclick="openAddButtonModal(${course.id})"
+              <button type="button" onclick="openAddButtonModal(${course.id})"
                 class="w-full mt-3 py-2 rounded-xl border-2 border-dashed border-blue-400 dark:border-blue-600 text-blue-600 dark:text-blue-400 text-xs font-extrabold hover:bg-blue-50 dark:hover:bg-blue-950/40 transition">
                 + إضافة زرار تقسيمة للمادة دي
               </button>
