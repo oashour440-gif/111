@@ -40,6 +40,11 @@
       </div>
 
       <div class="flex items-center gap-2">
+        <!-- حالة المزامنة -->
+        <span id="syncStatus" class="hidden sm:inline-block text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+          جاري التحميل...
+        </span>
+
         <!-- زر تبديل الوضع الليلي -->
         <button onclick="toggleDarkMode()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition">
           🌓 المظهر
@@ -61,7 +66,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="font-extrabold text-amber-800 dark:text-amber-300 text-base">لوحة تحكم الأدمن</h2>
-          <p class="text-xs text-amber-700/80 dark:text-amber-400/80">أضف بلوكات مواد جديدة، أضف أزرار تقسيمات، أو غيّر خلفية الموقع.</p>
+          <p class="text-xs text-amber-700/80 dark:text-amber-400/80">أي إضافة أو تعديل هنا بيتحفظ سحابياً ويظهر للدفعة كلها فوراً.</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button onclick="openAddCourseModal()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 shadow transition">
@@ -162,6 +167,12 @@
   </div>
 
   <script>
+    // إعدادات الأدمن والربط السحابي (JSONBin)
+    const ADMIN_PIN = "Omar1omar#";
+    const BIN_ID = "6b232a1326847e55ce5ee9e9";
+    const MASTER_KEY = "$2a$10$NS7KQOu3CwqoDKqWCTpYn.NCSzwbMgl/5SLlNK2eZIo4TrCZyvQN.";
+    const BIN_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
+
     const DEFAULT_COURSES = [
       {
         id: 1,
@@ -198,18 +209,79 @@
     ];
 
     let isAdmin = false;
-    let courses = JSON.parse(localStorage.getItem('batch_courses_v1')) || DEFAULT_COURSES;
-    let savedBg = localStorage.getItem('batch_bg_v1') || '';
+    let courses = JSON.parse(JSON.stringify(DEFAULT_COURSES));
+    let savedBg = '';
+
+    function setSyncStatus(text, isError = false) {
+      const el = document.getElementById('syncStatus');
+      if (!el) return;
+      el.textContent = text;
+      el.className = isError
+        ? "hidden sm:inline-block text-xs font-bold px-2.5 py-1 rounded-lg bg-red-500/15 text-red-600 dark:text-red-400"
+        : "hidden sm:inline-block text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-400";
+    }
 
     function applySavedBg() {
       const bgEl = document.getElementById('pageBg');
       bgEl.style.backgroundImage = savedBg ? `url('${savedBg}')` : 'none';
     }
 
-    function setSiteBg(url) {
+    async function loadFromCloud() {
+      try {
+        setSyncStatus("جاري تحميل البيانات...");
+        const res = await fetch(`${BIN_URL}/latest`, {
+          headers: {
+            "X-Master-Key": MASTER_KEY
+          }
+        });
+        if (!res.ok) throw new Error("فشل الاتصال بالسحابة");
+        const data = await res.json();
+        const record = data.record || {};
+
+        if (Array.isArray(record.blocks) && record.blocks.length > 0) {
+          courses = record.blocks;
+        } else {
+          courses = JSON.parse(JSON.stringify(DEFAULT_COURSES));
+        }
+        savedBg = record.bg || '';
+        applySavedBg();
+        renderCourses();
+        setSyncStatus("متصل بالسحابة ✓");
+      } catch (err) {
+        console.error(err);
+        applySavedBg();
+        renderCourses();
+        setSyncStatus("تعذر التزامن - وضع محلي", true);
+      }
+    }
+
+    async function saveData() {
+      setSyncStatus("جاري الحفظ للكل...");
+      try {
+        const res = await fetch(BIN_URL, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Master-Key": MASTER_KEY
+          },
+          body: JSON.stringify({
+            blocks: courses,
+            bg: savedBg
+          })
+        });
+        if (!res.ok) throw new Error("فشل الحفظ على السحابة");
+        setSyncStatus("تم الحفظ للدفعة ✓");
+      } catch (err) {
+        console.error(err);
+        setSyncStatus("خطأ في الحفظ!", true);
+        alert("حصل خطأ أثناء الحفظ على JSONBin، اتأكد من الإنترنت.");
+      }
+    }
+
+    async function setSiteBg(url) {
       savedBg = url.trim();
-      localStorage.setItem('batch_bg_v1', savedBg);
       applySavedBg();
+      await saveData();
       closeModal('bgModal');
     }
 
@@ -218,25 +290,31 @@
     }
 
     function toggleAdminMode() {
-      isAdmin = !isAdmin;
       const btn = document.getElementById('adminToggleBtn');
       const toolbar = document.getElementById('adminToolbar');
+
       if (isAdmin) {
-        btn.textContent = '🔓 وضع الأدمن: شغال';
-        btn.classList.replace('bg-amber-500/15', 'bg-amber-500');
-        btn.classList.replace('text-amber-700', 'text-white');
-        toolbar.classList.remove('hidden');
-      } else {
+        isAdmin = false;
         btn.textContent = '🔑 وضع الأدمن: مقفول';
         btn.classList.replace('bg-amber-500', 'bg-amber-500/15');
         btn.classList.replace('text-white', 'text-amber-700');
         toolbar.classList.add('hidden');
+        renderCourses();
+        return;
       }
-      renderCourses();
-    }
 
-    function saveData() {
-      localStorage.setItem('batch_courses_v1', JSON.stringify(courses));
+      const entered = prompt("أدخل باسوورد الأدمن:");
+      if (entered === null) return;
+      if (entered === ADMIN_PIN) {
+        isAdmin = true;
+        btn.textContent = '🔓 وضع الأدمن: شغال';
+        btn.classList.replace('bg-amber-500/15', 'bg-amber-500');
+        btn.classList.replace('text-amber-700', 'text-white');
+        toolbar.classList.remove('hidden');
+        renderCourses();
+      } else {
+        alert("الباسوورد غلط!");
+      }
     }
 
     function renderCourses() {
@@ -305,7 +383,7 @@
     }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-    function saveNewCourse() {
+    async function saveNewCourse() {
       const name = document.getElementById('newCourseName').value.trim();
       const code = document.getElementById('newCourseCode').value.trim() || 'NEW';
       const coverImg = document.getElementById('newCourseImg').value.trim();
@@ -316,9 +394,9 @@
 
       const buttons = firstLabel ? [{ label: firstLabel, url: firstUrl }] : [];
       courses.push({ id: Date.now(), name, code, coverImg, buttons });
-      saveData();
       renderCourses();
       closeModal('addCourseModal');
+      await saveData();
 
       document.getElementById('newCourseName').value = '';
       document.getElementById('newCourseCode').value = '';
@@ -327,7 +405,7 @@
       document.getElementById('firstBtnUrl').value = '';
     }
 
-    function saveNewButton() {
+    async function saveNewButton() {
       const courseId = Number(document.getElementById('targetCourseId').value);
       const label = document.getElementById('newBtnLabel').value.trim();
       const url = document.getElementById('newBtnUrl').value.trim() || 'https://drive.google.com';
@@ -337,41 +415,40 @@
       const course = courses.find(c => c.id === courseId);
       if (course) {
         course.buttons.push({ label, url });
-        saveData();
         renderCourses();
+        await saveData();
       }
       closeModal('addButtonModal');
       document.getElementById('newBtnLabel').value = '';
       document.getElementById('newBtnUrl').value = '';
     }
 
-    function deleteCourse(id) {
+    async function deleteCourse(id) {
       if (!confirm('متأكد إنك عايز تمسح بلوكة المادة دي؟')) return;
       courses = courses.filter(c => c.id !== id);
-      saveData();
       renderCourses();
+      await saveData();
     }
 
-    function deleteButton(courseId, btnIdx) {
+    async function deleteButton(courseId, btnIdx) {
       const course = courses.find(c => c.id === courseId);
       if (course) {
         course.buttons.splice(btnIdx, 1);
-        saveData();
         renderCourses();
+        await saveData();
       }
     }
 
-    function resetDemoData() {
-      localStorage.removeItem('batch_courses_v1');
-      localStorage.removeItem('batch_bg_v1');
+    async function resetDemoData() {
+      if (!confirm('هيرجع المواد الافتراضية ويمسح التعديلات اللي على السحابة، متأكد؟')) return;
       courses = JSON.parse(JSON.stringify(DEFAULT_COURSES));
       savedBg = '';
       applySavedBg();
       renderCourses();
+      await saveData();
     }
 
-    applySavedBg();
-    renderCourses();
+    loadFromCloud();
   </script>
 </body>
 </html>
