@@ -66,20 +66,26 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="font-extrabold text-amber-800 dark:text-amber-300 text-base">لوحة تحكم admin</h2>
-          <p id="adminContextHint" class="text-xs text-amber-700/80 dark:text-amber-400/80">دوس على أي زرار تعديل لتغيير النصوص والروابط فوراً.</p>
+          <p id="adminContextHint" class="text-xs text-amber-700/80 dark:text-amber-400/80">إضافة وتعديل وحذف حر ورفع صور مباشرة.</p>
         </div>
         <div class="flex flex-wrap gap-2">
+          <button onclick="openAddLevelModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 shadow transition">
+            + إضافة مستوى
+          </button>
+          <button onclick="openAddTermModal()" class="px-3.5 py-2 rounded-xl bg-teal-600 text-white text-sm font-bold hover:bg-teal-700 shadow transition">
+            + إضافة ترم
+          </button>
           <button onclick="openAddCourseModal()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 shadow transition">
             + إضافة مادة جديدة
           </button>
-          <button onclick="openHeaderModal()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 shadow transition">
-            ✏️ تعديل العنوان والصورة
+          <button onclick="openHeaderModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 shadow transition">
+            ✏️ العنوان والشعار
           </button>
-          <button onclick="openBgModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold hover:bg-slate-700 shadow transition">
-            🖼️ تغيير خلفية الموقع
+          <button onclick="openBgModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold hover:bg-slate-700 shadow transition">
+            🖼️ الخلفية
           </button>
-          <button onclick="resetDemoData()" class="px-3 py-2 rounded-xl bg-red-600/15 text-red-600 dark:text-red-400 text-xs font-bold hover:bg-red-600/25 transition">
-            إعادة ضبط التجربة
+          <button onclick="loadBylawData()" class="px-3.5 py-2 rounded-xl bg-violet-600 text-white text-xs font-bold hover:bg-violet-700 shadow transition">
+            📚 تحميل اللائحة
           </button>
         </div>
       </div>
@@ -94,6 +100,48 @@
     <!-- منطقة العرض الديناميكية (المستويات / الترمات / المواد) -->
     <div id="viewGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5"></div>
   </main>
+
+  <!-- نافذة إضافة مستوى جديد -->
+  <div id="addLevelModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
+      <h3 class="font-extrabold text-lg">إضافة مستوى جديد</h3>
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block font-bold mb-1">اسم المستوى</label>
+          <input id="newLevelName" type="text" placeholder="مثال: المستوى الخامس" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">وصف مختصر (اختياري)</label>
+          <input id="newLevelSubtitle" type="text" placeholder="مثال: دراسات متقدمة" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('addLevelModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
+        <button onclick="saveNewLevel()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold">حفظ المستوى</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة ترم جديد -->
+  <div id="addTermModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
+      <h3 class="font-extrabold text-lg">إضافة ترم جديد</h3>
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block font-bold mb-1">اختر المستوى</label>
+          <select id="termTargetLevelSelect" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-bold"></select>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">اسم الترم</label>
+          <input id="newTermName" type="text" placeholder="مثال: الترم الصيفي" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('addTermModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
+        <button onclick="saveNewTerm()" class="px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-bold">حفظ الترم</button>
+      </div>
+    </div>
+  </div>
 
   <!-- نافذة تعديل مستوى أو ترم -->
   <div id="editNodeModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
@@ -121,7 +169,7 @@
 
   <!-- نافذة تعديل مادة موجودة -->
   <div id="editCourseModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
       <h3 class="font-extrabold text-lg">تعديل بيانات المادة</h3>
       <input type="hidden" id="editCourseId" />
       <div class="space-y-3 text-sm">
@@ -134,8 +182,10 @@
           <input id="editCourseCode" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
         </div>
         <div>
-          <label class="block font-bold mb-1">رابط صورة خلفية المادة (اختياري)</label>
-          <input id="editCourseImg" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+          <label class="block font-bold mb-1">ارفع صورة للمادة من جهازك أو ضع رابطاً</label>
+          <input id="editCourseFile" type="file" accept="image/*" onchange="handleFileUpload(event, 'editCourseImg', 600, 0.72)"
+            class="w-full text-xs file:mr-0 file:ml-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 mb-2" />
+          <input id="editCourseImg" type="text" placeholder="https://... أو صورة مرفوعة" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
         </div>
       </div>
       <div class="flex justify-end gap-2 pt-2">
@@ -170,17 +220,18 @@
 
   <!-- نافذة تعديل العنوان والصورة -->
   <div id="headerModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
-      <h3 class="font-extrabold text-lg">تعديل العنوان والصورة</h3>
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
+      <h3 class="font-extrabold text-lg">تعديل العنوان والشعار</h3>
       <div class="space-y-3 text-sm">
         <div>
           <label class="block font-bold mb-1">العنوان الرئيسي</label>
           <input id="editSiteTitle" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
         </div>
         <div>
-          <label class="block font-bold mb-1">رابط صورة الشعار (اختياري)</label>
-          <input id="editSiteLogoUrl" type="url" placeholder="https://... أو ./logo.png" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
-          <p class="text-[11px] text-slate-500 mt-1">لو رفعت صورة الشعار في المستودع باسم logo.png هتظهر تلقائياً؛ أو حط رابط صورة هنا.</p>
+          <label class="block font-bold mb-1">ارفع صورة الشعار من جهازك أو ضع رابطاً</label>
+          <input id="editSiteLogoFile" type="file" accept="image/*" onchange="handleFileUpload(event, 'editSiteLogoUrl', 240, 0.8)"
+            class="w-full text-xs file:mr-0 file:ml-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:font-bold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 mb-2" />
+          <input id="editSiteLogoUrl" type="text" placeholder="./logo.png أو https://..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
         </div>
         <div>
           <label class="block font-bold mb-1">حرف أو رمز احتياطي (لو مفيش صورة)</label>
@@ -196,7 +247,7 @@
 
   <!-- نافذة إضافة مادة جديدة -->
   <div id="addCourseModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
       <h3 class="font-extrabold text-lg">إضافة مادة جديدة</h3>
       <div class="space-y-3 text-sm">
         <div>
@@ -213,11 +264,13 @@
         </div>
         <div>
           <label class="block font-bold mb-1">كود المادة</label>
-          <input id="newCourseCode" type="text" placeholder="مثال: ECE 101" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+          <input id="newCourseCode" type="text" placeholder="مثال: EPE 111" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
         </div>
         <div>
-          <label class="block font-bold mb-1">رابط صورة خلفية المادة (اختياري)</label>
-          <input id="newCourseImg" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+          <label class="block font-bold mb-1">ارفع صورة خلفية المادة من جهازك أو ضع رابطاً</label>
+          <input id="newCourseFile" type="file" accept="image/*" onchange="handleFileUpload(event, 'newCourseImg', 600, 0.72)"
+            class="w-full text-xs file:mr-0 file:ml-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 mb-2" />
+          <input id="newCourseImg" type="text" placeholder="https://... أو صورة مرفوعة" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
         </div>
         <div class="pt-2 border-t border-slate-200 dark:border-slate-800">
           <p class="font-bold text-xs text-slate-500 mb-2">أول زرار تقسيمة جوه المادة:</p>
@@ -263,10 +316,13 @@
         <button onclick="setSiteBg('https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80')" class="p-3 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">خلفية تقنية</button>
         <button onclick="setSiteBg('https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=1200&q=80')" class="p-3 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">خلفية هندسية</button>
       </div>
-      <div class="text-sm">
-        <label class="block font-bold mb-1">أو ضع رابط صورة مخصصة:</label>
+      <div class="space-y-2 text-sm">
+        <label class="block font-bold">ارفع صورة خلفية من جهازك:</label>
+        <input id="customBgFile" type="file" accept="image/*" onchange="handleFileUpload(event, 'customBgUrl', 960, 0.65)"
+          class="w-full text-xs file:mr-0 file:ml-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:font-bold file:bg-slate-800 file:text-white" />
+        <label class="block font-bold pt-1">أو ضع رابط صورة مخصصة:</label>
         <div class="flex gap-2">
-          <input id="customBgUrl" type="url" placeholder="https://..." class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+          <input id="customBgUrl" type="text" placeholder="https://..." class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
           <button onclick="setSiteBg(document.getElementById('customBgUrl').value)" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-bold">تطبيق</button>
         </div>
       </div>
@@ -282,14 +338,12 @@
     const MASTER_KEY = "$2a$10$NS7KQOu3CwqoDKqWCTpYn.NCSzwbMgl/5SLlNK2eZIo4TrCZyvQN.";
     const BIN_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
 
-    const LEVEL_TITLES = [
-      { id: "level-0", name: "المستوى الصفري", subtitle: "السنة الإعدادية / التمهيدية" },
-      { id: "level-1", name: "المستوى الأول", subtitle: "السنة الأولى الجامعية" },
-      { id: "level-2", name: "المستوى الثاني", subtitle: "السنة الثانية الجامعية" },
-      { id: "level-3", name: "المستوى الثالث", subtitle: "السنة الثالثة الجامعية" },
-      { id: "level-4", name: "المستوى الرابع", subtitle: "السنة الرابعة الجامعية" },
-      { id: "level-5", name: "المستوى الخامس", subtitle: "السنة الخامسة / التخصص" }
-    ];
+    const IMG_MATH = "https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=800&q=80";
+    const IMG_MECH = "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80";
+    const IMG_ELEC = "https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?auto=format&fit=crop&w=800&q=80";
+    const IMG_ROBOT = "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=800&q=80";
+    const IMG_CODE = "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=80";
+    const IMG_THERM = "https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=800&q=80";
 
     const DEFAULT_HEADER = {
       title: "قسم ميكاترونيكس",
@@ -297,87 +351,233 @@
       logoUrl: "./logo.png"
     };
 
-    function createEmptyHierarchy() {
-      return LEVEL_TITLES.map(lvl => ({
-        id: lvl.id,
-        name: lvl.name,
-        subtitle: lvl.subtitle,
-        terms: [
-          { id: "term-1", name: "الترم الأول", courses: [] },
-          { id: "term-2", name: "الترم الثاني", courses: [] }
+    function makeCourse(id, name, code, coverImg) {
+      return {
+        id,
+        name,
+        code,
+        coverImg,
+        buttons: [
+          { label: "📂 المحاضرات (Lectures)", url: "https://drive.google.com" },
+          { label: "📝 الشيتات والحلول", url: "https://drive.google.com" },
+          { label: "🔬 المعمل والملخصات", url: "https://drive.google.com" }
         ]
-      }));
+      };
     }
 
-    function createDefaultHierarchy() {
-      const tree = createEmptyHierarchy();
-      const level2Term1 = tree.find(l => l.id === "level-2").terms.find(t => t.id === "term-1");
-      level2Term1.courses = [
+    function createBylawHierarchy() {
+      return [
         {
-          id: 1,
-          name: "دوائر كهربية (Electrical Circuits)",
-          code: "ECE 101",
-          coverImg: "https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?auto=format&fit=crop&w=800&q=80",
-          buttons: [
-            { label: "📂 المحاضرات (Lectures)", url: "https://drive.google.com" },
-            { label: "📝 الشيتات والحلول", url: "https://drive.google.com" },
-            { label: "🔬 المعمل (Labs)", url: "https://drive.google.com" }
+          id: "level-0",
+          name: "المستوى الصفري",
+          subtitle: "السنة الإعدادية - كلية الهندسة جامعة طنطا الأهلية",
+          terms: [
+            {
+              id: "term-1",
+              name: "الترم الأول",
+              courses: [
+                makeCourse(101, "الرياضيات الهندسية (1) - Engineering Mathematics (1)", "ENG 011", IMG_MATH),
+                makeCourse(102, "الميكانيكا الهندسية (1) - Engineering Mechanics (1)", "ENG 021", IMG_MECH),
+                makeCourse(103, "الفيزيقا الهندسية (1) - Engineering Physics (1)", "ENG 041", IMG_ELEC),
+                makeCourse(104, "الرسم الهندسي (1) - Engineering Drawing (1)", "ENG 031", IMG_MECH),
+                makeCourse(105, "الكيمياء الهندسية - Engineering Chemistry", "ENG 051", IMG_THERM),
+                makeCourse(106, "اللغة الإنجليزية الفنية - Technical English Language", "HUM 011", IMG_CODE)
+              ]
+            },
+            {
+              id: "term-2",
+              name: "الترم الثاني",
+              courses: [
+                makeCourse(107, "الرياضيات الهندسية (2) - Engineering Mathematics (2)", "ENG 012", IMG_MATH),
+                makeCourse(108, "الميكانيكا الهندسية (2) - Engineering Mechanics (2)", "ENG 022", IMG_MECH),
+                makeCourse(109, "الفيزيقا الهندسية (2) - Engineering Physics (2)", "ENG 042", IMG_ELEC),
+                makeCourse(110, "الرسم الهندسي (2) - Engineering Drawing (2)", "ENG 032", IMG_MECH),
+                makeCourse(111, "تكنولوجيا الإنتاج - Production Technology", "ENG 052", IMG_ROBOT),
+                makeCourse(112, "تاريخ الهندسة والتكنولوجيا - History of Engineering & Tech", "HUM 061", IMG_CODE)
+              ]
+            }
           ]
         },
         {
-          id: 2,
-          name: "مقاومة المواد (Mechanics of Materials)",
-          code: "MEC 102",
-          coverImg: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80",
-          buttons: [
-            { label: "📂 المحاضرات (Lectures)", url: "https://drive.google.com" },
-            { label: "📝 الشيتات والحلول", url: "https://drive.google.com" },
-            { label: "📌 ملخصات مهمة", url: "https://drive.google.com" }
+          id: "level-1",
+          name: "المستوى الأول",
+          subtitle: "السنة الأولى - برنامج هندسة الميكاترونيات والأتمتة",
+          terms: [
+            {
+              id: "term-1",
+              name: "الترم الأول",
+              courses: [
+                makeCourse(201, "الرياضيات الهندسية (3) - Engineering Mathematics (3)", "ENG X13", IMG_MATH),
+                makeCourse(202, "هندسة حرارية - Thermal Engineering", "MPE 121", IMG_THERM),
+                makeCourse(203, "مقاومة المواد وتحليل إجهادات - Strength of Materials", "PDE 111", IMG_MECH),
+                makeCourse(204, "هندسة كهربية - Electrical Engineering", "EPE 111", IMG_ELEC),
+                makeCourse(205, "مقدمة إلى البرمجة وتكنولوجيا المعلومات - Intro to Programming & IT", "HUM 131", IMG_CODE),
+                makeCourse(206, "مقرر اختياري جامعة (1) - University Elective (1)", "HUM XE1", IMG_CODE)
+              ]
+            },
+            {
+              id: "term-2",
+              name: "الترم الثاني",
+              courses: [
+                makeCourse(207, "الرياضيات الهندسية (4) - Engineering Mathematics (4)", "ENG X14", IMG_MATH),
+                makeCourse(208, "ديناميكا النظم الميكانيكية - Dynamics of Mechanical Systems", "MPE 112", IMG_MECH),
+                makeCourse(209, "رسم ميكانيكي باستخدام الحاسوب - Computer Aided Machine Drawing", "PDE 112", IMG_MECH),
+                makeCourse(210, "نظرية ماكينات - Theory of Machines", "PDE 121", IMG_ROBOT),
+                makeCourse(211, "إلكترونيات - Electronics", "EEC 111", IMG_ELEC),
+                makeCourse(212, "التقارير الفنية - Technical Writing", "ENG X61", IMG_CODE)
+              ]
+            }
           ]
         },
         {
-          id: 3,
-          name: "ديناميكا حرارية (Thermodynamics)",
-          code: "MEC 103",
-          coverImg: "https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=800&q=80",
-          buttons: [
-            { label: "📂 المحاضرات (Lectures)", url: "https://drive.google.com" },
-            { label: "📝 الشيتات والحلول", url: "https://drive.google.com" }
+          id: "level-2",
+          name: "المستوى الثاني",
+          subtitle: "السنة الثانية - برنامج هندسة الميكاترونيات والأتمتة",
+          terms: [
+            {
+              id: "term-1",
+              name: "الترم الأول",
+              courses: [
+                makeCourse(301, "أجهزة قياس - Measurements and Instrumentations", "MTE 211", IMG_ROBOT),
+                makeCourse(302, "ميكانيكا الموائع - Fluid Mechanics", "MPE 231", IMG_THERM),
+                makeCourse(303, "آلات كهربية - Electrical Machines", "EPE 211", IMG_ELEC),
+                makeCourse(304, "برمجة الحاسب - Computer Programming", "AIE 211", IMG_CODE),
+                makeCourse(305, "مقرر اختياري كلية (1) - Faculty Elective (1)", "ENG XE*", IMG_MATH),
+                makeCourse(306, "مقرر اختياري كلية (3) - Faculty Elective (3)", "ENG XE*", IMG_MATH)
+              ]
+            },
+            {
+              id: "term-2",
+              name: "الترم الثاني",
+              courses: [
+                makeCourse(307, "نظم ميكاترونيات - Mechatronics Systems", "MTE 252", IMG_ROBOT),
+                makeCourse(308, "تصميم ماكينات - Mechanical Engineering Design", "PDE 221", IMG_MECH),
+                makeCourse(309, "إلكترونيات القوى - Power Electronics", "EPE 212", IMG_ELEC),
+                makeCourse(310, "هندسة الحاسب - Computer Engineering", "AIE 212", IMG_CODE),
+                makeCourse(311, "مقرر اختياري كلية (2) - Faculty Elective (2)", "ENG XE*", IMG_MATH),
+                makeCourse(312, "مقرر اختياري تخصص عام - General Specialty Elective", "ENG XE*", IMG_ROBOT)
+              ]
+            }
+          ]
+        },
+        {
+          id: "level-3",
+          name: "المستوى الثالث",
+          subtitle: "السنة الثالثة - برنامج هندسة الميكاترونيات والأتمتة",
+          terms: [
+            {
+              id: "term-1",
+              name: "الترم الأول",
+              courses: [
+                makeCourse(401, "التحكم الآلي في النظم الميكانيكية - Automatic Control", "MTE 351", IMG_ROBOT),
+                makeCourse(402, "روبوتات - Robotics", "MTE 354", IMG_ROBOT),
+                makeCourse(403, "نظرية اهتزازات - Mechanical Vibrations", "PDE 321", IMG_MECH),
+                makeCourse(404, "البرمجة الشيئية وهياكل البيانات - OOP & Data Structures", "AIE 311", IMG_CODE),
+                makeCourse(405, "معالجة الإشارة الرقمية - Digital Signal Processing", "EEC 312", IMG_ELEC),
+                makeCourse(406, "مهارات الاتصال والعرض والتقديم - Communication & Presentation", "HUM X32", IMG_CODE)
+              ]
+            },
+            {
+              id: "term-2",
+              name: "الترم الثاني",
+              courses: [
+                makeCourse(407, "نظم تحكم متقدمة في التطبيقات الميكانيكية - Advanced Control", "MTE 352", IMG_ROBOT),
+                makeCourse(408, "تصميم النظم الميكاترونية - Mechatronic Systems Design", "MTE 353", IMG_ROBOT),
+                makeCourse(409, "تصميم النظم الهيدروليكية والنيوماتية - Hydraulic/Pneumatic Systems", "MTE 331", IMG_THERM),
+                makeCourse(410, "نظم التحكم الرقمي - Digital Control Systems", "AIE 321", IMG_CODE),
+                makeCourse(411, "الاتصالات - Communications", "EEC 311", IMG_ELEC),
+                makeCourse(412, "التفكير العلمي - Scientific Thinking", "HUM X33", IMG_MATH)
+              ]
+            }
+          ]
+        },
+        {
+          id: "level-4",
+          name: "المستوى الرابع",
+          subtitle: "السنة الرابعة - التخصص الدقيق ومشاريع التخرج",
+          terms: [
+            {
+              id: "term-1",
+              name: "الترم الأول",
+              courses: [
+                makeCourse(501, "روبوتات متقدمة - Advanced Robotics", "MTE 452", IMG_ROBOT),
+                makeCourse(502, "هندسة السيارات - Automotive Engineering", "MPE 441", IMG_MECH),
+                makeCourse(503, "الأنظمة المدمجة - Embedded Systems", "EEC 411", IMG_ELEC),
+                makeCourse(504, "مقرر اختياري تخصص دقيق (1) - Specialty Elective (1)", "MTE 4E1", IMG_ROBOT),
+                makeCourse(505, "الصحة والسلامة المهنية - Occupational Health & Safety", "ENG X51", IMG_MECH),
+                makeCourse(506, "مشروع التخرج (1) - Graduation Project (1)", "MTE 461", IMG_ROBOT)
+              ]
+            },
+            {
+              id: "term-2",
+              name: "الترم الثاني",
+              courses: [
+                makeCourse(507, "التحكم في العمليات الصناعية - Industrial Process Control", "MTE 451", IMG_ROBOT),
+                makeCourse(508, "ماكينات التشغيل بالتحكم العددي CNC - CNC Machines", "PDE 421", IMG_MECH),
+                makeCourse(509, "مقرر اختياري تخصص دقيق (2) - Specialty Elective (2)", "MTE 4E2", IMG_ROBOT),
+                makeCourse(510, "مقرر اختياري تخصص دقيق (3) - Specialty Elective (3)", "MTE 4E3", IMG_ROBOT),
+                makeCourse(511, "مقرر اختياري جامعة (2) - University Elective (2)", "HUM 4E1", IMG_CODE),
+                makeCourse(512, "مشروع التخرج (2) - Graduation Project (2)", "MTE 462", IMG_ROBOT)
+              ]
+            }
           ]
         }
       ];
-      return tree;
     }
 
     function normalizeHierarchy(rawLevels) {
-      const base = createEmptyHierarchy();
-      if (!Array.isArray(rawLevels) || rawLevels.length === 0) {
-        return createDefaultHierarchy();
+      if (!Array.isArray(rawLevels)) {
+        return createBylawHierarchy();
       }
-      return base.map(baseLvl => {
-        const found = rawLevels.find(r => r.id === baseLvl.id);
-        if (!found) return baseLvl;
-        const terms = baseLvl.terms.map(baseTerm => {
-          const foundTerm = Array.isArray(found.terms) ? found.terms.find(t => t.id === baseTerm.id) : null;
-          return {
-            ...baseTerm,
-            name: (foundTerm && foundTerm.name) || baseTerm.name,
-            courses: foundTerm && Array.isArray(foundTerm.courses) ? foundTerm.courses : []
-          };
-        });
+      if (rawLevels.length === 0) {
+        return [];
+      }
+      return rawLevels.map((lvl, idx) => {
+        const terms = Array.isArray(lvl.terms) ? lvl.terms.map((t, tIdx) => ({
+          id: t.id || `term-${tIdx + 1}-${idx}`,
+          name: t.name || `الترم ${tIdx + 1}`,
+          courses: Array.isArray(t.courses) ? t.courses : []
+        })) : [];
         return {
-          ...baseLvl,
-          name: found.name || baseLvl.name,
-          subtitle: found.subtitle || baseLvl.subtitle,
+          id: lvl.id || `level-${idx}`,
+          name: lvl.name || `المستوى ${idx}`,
+          subtitle: lvl.subtitle || "",
           terms
         };
       });
     }
 
+    function handleFileUpload(event, targetInputId, maxWidth = 600, quality = 0.72) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          let w = img.width;
+          let h = img.height;
+          if (w > maxWidth) {
+            h = Math.round((h * maxWidth) / w);
+            w = maxWidth;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', quality);
+          document.getElementById(targetInputId).value = dataUrl;
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
     let isAdmin = false;
     let selectedLevelId = null;
     let selectedTermId = null;
-    let hierarchy = createDefaultHierarchy();
+    let hierarchy = createBylawHierarchy();
     let headerData = { ...DEFAULT_HEADER };
     let savedBg = '';
 
@@ -423,13 +623,10 @@
         const data = await res.json();
         const record = data.record || {};
 
-        if (Array.isArray(record.levels) && record.levels.length > 0) {
+        if (Array.isArray(record.levels)) {
           hierarchy = normalizeHierarchy(record.levels);
-        } else if (Array.isArray(record.blocks) && record.blocks.length > 0) {
-          hierarchy = createDefaultHierarchy();
-          hierarchy.find(l => l.id === "level-2").terms.find(t => t.id === "term-1").courses = record.blocks;
         } else {
-          hierarchy = createDefaultHierarchy();
+          hierarchy = createBylawHierarchy();
         }
 
         headerData = {
@@ -472,8 +669,17 @@
       } catch (err) {
         console.error(err);
         setSyncStatus("خطأ في الحفظ!", true);
-        alert("حصل خطأ أثناء الحفظ على JSONBin، اتأكد من الإنترنت.");
+        alert("حصل خطأ أثناء الحفظ على JSONBin، اتأكد من الإنترنت أو حجم الصورة.");
       }
+    }
+
+    async function loadBylawData() {
+      if (!confirm('هيحمّل مواد اللائحة الكاملة على كل المستويات والترمات ويحفظها على السحابة، متأكد؟')) return;
+      hierarchy = createBylawHierarchy();
+      selectedLevelId = null;
+      selectedTermId = null;
+      renderView();
+      await saveData();
     }
 
     function getCurrentLevel() {
@@ -537,12 +743,96 @@
 
       const hint = document.getElementById('adminContextHint');
       if (currentLevel && currentTerm) {
-        hint.textContent = `أنت الآن داخل: ${currentLevel.name} ← ${currentTerm.name} — تقدر تعدل أي مادة أو زرار بصباعك مباشرة.`;
+        hint.textContent = `أنت الآن داخل: ${currentLevel.name} ← ${currentTerm.name} — أضف أو عدّل أو احذف أي مادة أو زرار وارفع صوراً مباشرة.`;
       } else if (currentLevel) {
-        hint.textContent = `أنت الآن داخل: ${currentLevel.name} — دوس على ✏️ تعديل لأي ترم لتغيير اسمه أو افتحه لإضافة مواد.`;
+        hint.textContent = `أنت الآن داخل: ${currentLevel.name} — أضف أو عدّل أو احذف أي ترم أو افتحه لاستعراض مواده.`;
       } else {
-        hint.textContent = `دوس على ✏️ تعديل لأي مستوى لتغيير اسمه أو وصفه، أو افتحه للدخول للترمات.`;
+        hint.textContent = `أضف أو عدّل أو احذف أي مستوى بالكامل أو دوس (📚 تحميل اللائحة) لمزامنة مواد اللائحة.`;
       }
+    }
+
+    function openAddLevelModal() {
+      document.getElementById('newLevelName').value = '';
+      document.getElementById('newLevelSubtitle').value = '';
+      document.getElementById('addLevelModal').classList.remove('hidden');
+    }
+
+    async function saveNewLevel() {
+      const name = document.getElementById('newLevelName').value.trim();
+      const subtitle = document.getElementById('newLevelSubtitle').value.trim();
+      if (!name) return alert('اكتب اسم المستوى الأول');
+
+      hierarchy.push({
+        id: `level-${Date.now()}`,
+        name,
+        subtitle,
+        terms: [
+          { id: `term-1-${Date.now()}`, name: "الترم الأول", courses: [] },
+          { id: `term-2-${Date.now() + 1}`, name: "الترم الثاني", courses: [] }
+        ]
+      });
+      renderView();
+      closeModal('addLevelModal');
+      await saveData();
+    }
+
+    async function deleteLevel(event, levelId) {
+      event.stopPropagation();
+      const lvl = hierarchy.find(l => l.id === levelId);
+      if (!lvl) return;
+      if (!confirm(`متأكد إنك عايز تمسح "${lvl.name}" بكل الترمات والمواد اللي جواه؟`)) return;
+
+      hierarchy = hierarchy.filter(l => l.id !== levelId);
+      if (selectedLevelId === levelId) {
+        selectedLevelId = null;
+        selectedTermId = null;
+      }
+      renderView();
+      await saveData();
+    }
+
+    function openAddTermModal() {
+      if (hierarchy.length === 0) return alert('أضف مستوى أولاً قبل إضافة ترم');
+      const select = document.getElementById('termTargetLevelSelect');
+      select.innerHTML = hierarchy.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+      select.value = selectedLevelId || hierarchy[0].id;
+      document.getElementById('newTermName').value = '';
+      document.getElementById('addTermModal').classList.remove('hidden');
+    }
+
+    async function saveNewTerm() {
+      const levelId = document.getElementById('termTargetLevelSelect').value;
+      const name = document.getElementById('newTermName').value.trim();
+      if (!name) return alert('اكتب اسم الترم الأول');
+
+      const lvl = hierarchy.find(l => l.id === levelId);
+      if (!lvl) return;
+
+      lvl.terms.push({
+        id: `term-${Date.now()}`,
+        name,
+        courses: []
+      });
+      selectedLevelId = levelId;
+      renderView();
+      closeModal('addTermModal');
+      await saveData();
+    }
+
+    async function deleteTerm(event, levelId, termId) {
+      event.stopPropagation();
+      const lvl = hierarchy.find(l => l.id === levelId);
+      if (!lvl) return;
+      const term = lvl.terms.find(t => t.id === termId);
+      if (!term) return;
+      if (!confirm(`متأكد إنك عايز تمسح "${term.name}" وكل المواد اللي جواه؟`)) return;
+
+      lvl.terms = lvl.terms.filter(t => t.id !== termId);
+      if (selectedTermId === termId) {
+        selectedTermId = null;
+      }
+      renderView();
+      await saveData();
     }
 
     function openEditLevelModal(event, levelId) {
@@ -590,7 +880,7 @@
 
       if (type === 'level') {
         lvl.name = newName;
-        if (newSubtitle) lvl.subtitle = newSubtitle;
+        lvl.subtitle = newSubtitle;
       } else if (type === 'term') {
         const term = lvl.terms.find(t => t.id === termId);
         if (term) term.name = newName;
@@ -610,6 +900,7 @@
       document.getElementById('editCourseId').value = course.id;
       document.getElementById('editCourseName').value = course.name;
       document.getElementById('editCourseCode').value = course.code;
+      document.getElementById('editCourseFile').value = '';
       document.getElementById('editCourseImg').value = course.coverImg || '';
       document.getElementById('editCourseModal').classList.remove('hidden');
     }
@@ -679,10 +970,20 @@
 
       grid.innerHTML = '';
 
-      // 1. عرض المستويات (الصفري إلى الخامس)
+      // 1. عرض المستويات
       if (!currentLevel) {
         searchContainer.classList.add('hidden');
         grid.className = "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5";
+
+        if (hierarchy.length === 0) {
+          grid.innerHTML = `
+            <div class="col-span-full bg-white dark:bg-slate-900 rounded-2xl p-8 text-center border border-slate-200 dark:border-slate-800 space-y-2">
+              <p class="font-extrabold text-base text-slate-700 dark:text-slate-200">لا توجد مستويات مضافة حالياً</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">افتح admin واضغط (+ إضافة مستوى) أو (📚 تحميل اللائحة).</p>
+            </div>
+          `;
+          return;
+        }
 
         hierarchy.forEach(lvl => {
           const totalCourses = lvl.terms.reduce((acc, t) => acc + t.courses.length, 0);
@@ -693,15 +994,18 @@
             <div>
               <div class="flex items-center justify-between gap-2 mb-3">
                 <span class="px-2.5 py-1 rounded-lg bg-blue-600/15 text-blue-700 dark:text-blue-300 text-xs font-extrabold">
-                  ${lvl.terms.length} ترمات
+                  ${lvl.terms.length} ترم
                 </span>
-                <div class="flex items-center gap-1.5">
-                  ${isAdmin ? `<button type="button" onclick="openEditLevelModal(event, '${lvl.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white text-xs font-extrabold transition">✏️ تعديل</button>` : ''}
+                <div class="flex items-center gap-1">
+                  ${isAdmin ? `
+                    <button type="button" onclick="openEditLevelModal(event, '${lvl.id}')" class="px-2 py-1 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white text-xs font-extrabold transition">✏️</button>
+                    <button type="button" onclick="deleteLevel(event, '${lvl.id}')" class="px-2 py-1 rounded-lg bg-red-600/15 text-red-600 dark:text-red-400 hover:bg-red-600 hover:text-white text-xs font-extrabold transition">🗑️</button>
+                  ` : ''}
                   <span class="text-xs font-bold text-slate-400 group-hover:text-blue-500 transition">← فتح</span>
                 </div>
               </div>
               <h3 class="font-extrabold text-lg text-slate-800 dark:text-slate-100">${lvl.name}</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${lvl.subtitle}</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${lvl.subtitle || ''}</p>
             </div>
             <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400">
               <span>إجمالي المواد المسجلة</span>
@@ -718,6 +1022,16 @@
         searchContainer.classList.add('hidden');
         grid.className = "grid grid-cols-1 md:grid-cols-2 gap-5";
 
+        if (currentLevel.terms.length === 0) {
+          grid.innerHTML = `
+            <div class="col-span-full bg-white dark:bg-slate-900 rounded-2xl p-8 text-center border border-slate-200 dark:border-slate-800 space-y-2">
+              <p class="font-extrabold text-base text-slate-700 dark:text-slate-200">لا توجد ترمات في ${currentLevel.name} حالياً</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">افتح admin واضغط (+ إضافة ترم) لإضافة ترم جديد هنا.</p>
+            </div>
+          `;
+          return;
+        }
+
         currentLevel.terms.forEach(term => {
           const card = document.createElement('div');
           card.onclick = () => selectTerm(term.id);
@@ -729,7 +1043,10 @@
                   ${currentLevel.name}
                 </span>
                 <div class="flex items-center gap-1.5">
-                  ${isAdmin ? `<button type="button" onclick="openEditTermModal(event, '${currentLevel.id}', '${term.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white text-xs font-extrabold transition">✏️ تعديل</button>` : ''}
+                  ${isAdmin ? `
+                    <button type="button" onclick="openEditTermModal(event, '${currentLevel.id}', '${term.id}')" class="px-2 py-1 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white text-xs font-extrabold transition">✏️</button>
+                    <button type="button" onclick="deleteTerm(event, '${currentLevel.id}', '${term.id}')" class="px-2 py-1 rounded-lg bg-red-600/15 text-red-600 dark:text-red-400 hover:bg-red-600 hover:text-white text-xs font-extrabold transition">🗑️</button>
+                  ` : ''}
                   <span class="text-xs font-bold text-slate-400 group-hover:text-emerald-500 transition">عرض المواد ←</span>
                 </div>
               </div>
@@ -822,6 +1139,7 @@
 
     function openHeaderModal() {
       document.getElementById('editSiteTitle').value = headerData.title || "";
+      document.getElementById('editSiteLogoFile').value = "";
       document.getElementById('editSiteLogoUrl').value = headerData.logoUrl || "";
       document.getElementById('editSiteBadge').value = headerData.badge || "";
       document.getElementById('headerModal').classList.remove('hidden');
@@ -846,7 +1164,7 @@
     function populateLevelSelect() {
       const lvlSelect = document.getElementById('modalLevelSelect');
       lvlSelect.innerHTML = hierarchy.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
-      lvlSelect.value = selectedLevelId || hierarchy[0].id;
+      lvlSelect.value = selectedLevelId || (hierarchy[0] && hierarchy[0].id) || '';
       populateTermSelect();
     }
 
@@ -854,6 +1172,10 @@
       const lvlId = document.getElementById('modalLevelSelect').value;
       const lvl = hierarchy.find(l => l.id === lvlId) || hierarchy[0];
       const termSelect = document.getElementById('modalTermSelect');
+      if (!lvl || !lvl.terms.length) {
+        termSelect.innerHTML = '<option value="">لا يوجد ترمات</option>';
+        return;
+      }
       termSelect.innerHTML = lvl.terms.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
       if (selectedTermId && lvl.terms.some(t => t.id === selectedTermId)) {
         termSelect.value = selectedTermId;
@@ -861,12 +1183,22 @@
     }
 
     function openAddCourseModal() {
+      if (hierarchy.length === 0) return alert('أضف مستوى أولاً');
       populateLevelSelect();
+      document.getElementById('newCourseFile').value = '';
       document.getElementById('addCourseModal').classList.remove('hidden');
     }
 
     function openBgModal() {
+      document.getElementById('customBgFile').value = '';
       document.getElementById('bgModal').classList.remove('hidden');
+    }
+
+    async function setSiteBg(url) {
+      savedBg = (url || '').trim();
+      applySavedBg();
+      await saveData();
+      closeModal('bgModal');
     }
 
     function openAddButtonModal(courseId) {
@@ -950,19 +1282,6 @@
         renderView();
         await saveData();
       }
-    }
-
-    async function resetDemoData() {
-      if (!confirm('هيرجع المستويات والترمات والعنوان الافتراضي ويمسح التعديلات اللي على السحابة، متأكد؟')) return;
-      hierarchy = createDefaultHierarchy();
-      headerData = { ...DEFAULT_HEADER };
-      savedBg = '';
-      selectedLevelId = null;
-      selectedTermId = null;
-      applyHeader();
-      applySavedBg();
-      renderView();
-      await saveData();
     }
 
     function toggleDarkMode() {
