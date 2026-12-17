@@ -23,6 +23,19 @@
 </head>
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300">
 
+  <!-- بانر إشعار داخل الصفحة للمستوى المفعّل فقط -->
+  <div id="inAppToast" class="hidden fixed bottom-4 left-4 right-4 sm:right-auto sm:w-96 z-50 bg-slate-900 dark:bg-slate-800 text-white border border-amber-400/50 rounded-2xl p-4 shadow-2xl space-y-2">
+    <div class="flex items-start justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+        <strong id="toastTitle" class="text-sm font-extrabold text-amber-300">تحديث جديد</strong>
+      </div>
+      <button type="button" onclick="dismissToast()" class="text-xs px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 font-bold">✕</button>
+    </div>
+    <p id="toastBody" class="text-xs text-slate-200 leading-relaxed"></p>
+    <div id="toastActionWrap" class="pt-1"></div>
+  </div>
+
   <!-- خلفية الصفحة القابلة للتغيير -->
   <div id="pageBg" class="fixed inset-0 -z-10 bg-cover bg-center opacity-15 pointer-events-none"></div>
 
@@ -66,7 +79,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="font-extrabold text-amber-800 dark:text-amber-300 text-base">لوحة تحكم admin</h2>
-          <p id="adminContextHint" class="text-xs text-amber-700/80 dark:text-amber-400/80">إضافة وتعديل وحذف حر ورفع صور مباشرة.</p>
+          <p id="adminContextHint" class="text-xs text-amber-700/80 dark:text-amber-400/80">إضافة وتعديل وحذف حر ورفع صور مباشرة وإرسال إشعارات لكل مستوى على حدة.</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button onclick="openAddLevelModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 shadow transition">
@@ -77,6 +90,9 @@
           </button>
           <button onclick="openAddCourseModal()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 shadow transition">
             + إضافة مادة جديدة
+          </button>
+          <button onclick="openBroadcastModal()" class="px-3.5 py-2 rounded-xl bg-amber-600 text-white text-sm font-bold hover:bg-amber-700 shadow transition">
+            🔔 إرسال إشعار مستوى
           </button>
           <button onclick="openHeaderModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 shadow transition">
             ✏️ العنوان والشعار
@@ -100,6 +116,41 @@
     <!-- منطقة العرض الديناميكية (المستويات / الترمات / المواد) -->
     <div id="viewGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5"></div>
   </main>
+
+  <!-- نافذة إشعارات مستوى محدد فقط -->
+  <div id="levelNoticesModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="noticesModalTitle" class="font-extrabold text-lg">إشعارات المستوى</h3>
+        <button type="button" onclick="closeModal('levelNoticesModal')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 font-bold">✕</button>
+      </div>
+      <div id="noticesModalList" class="space-y-2.5 text-sm"></div>
+      <div class="flex justify-end pt-2">
+        <button onclick="closeModal('levelNoticesModal')" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة إرسال إشعار لمستوى معين -->
+  <div id="broadcastModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
+      <h3 class="font-extrabold text-lg">إرسال إشعار لمستوى محدد</h3>
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block font-bold mb-1">اختر المستوى (لن يصل إلا للمشتركين في هذا المستوى)</label>
+          <select id="broadcastLevelSelect" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-bold"></select>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">نص الإشعار للطلاب</label>
+          <textarea id="broadcastMessageInput" rows="3" placeholder="مثال: نزلت شيتات جديدة لهذا المستوى هذا الأسبوع" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700"></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('broadcastModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
+        <button onclick="sendLevelBroadcast()" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-sm font-bold">إرسال وحفظ</button>
+      </div>
+    </div>
+  </div>
 
   <!-- نافذة إضافة مستوى جديد -->
   <div id="addLevelModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
@@ -337,6 +388,8 @@
     const BIN_ID = "6b232a1326847e55ce5ee9e9";
     const MASTER_KEY = "$2a$10$NS7KQOu3CwqoDKqWCTpYn.NCSzwbMgl/5SLlNK2eZIo4TrCZyvQN.";
     const BIN_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
+    const SUBS_STORAGE_KEY = "mte_subscribed_levels_v2";
+    const SEEN_STORAGE_KEY = "mte_seen_level_signatures_v2";
 
     const IMG_MATH = "https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=800&q=80";
     const IMG_MECH = "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80";
@@ -371,6 +424,7 @@
           id: "level-0",
           name: "المستوى الصفري",
           subtitle: "السنة الإعدادية - كلية الهندسة جامعة طنطا الأهلية",
+          notices: [],
           terms: [
             {
               id: "term-1",
@@ -402,6 +456,7 @@
           id: "level-1",
           name: "المستوى الأول",
           subtitle: "السنة الأولى - برنامج هندسة الميكاترونيات والأتمتة",
+          notices: [],
           terms: [
             {
               id: "term-1",
@@ -433,6 +488,7 @@
           id: "level-2",
           name: "المستوى الثاني",
           subtitle: "السنة الثانية - برنامج هندسة الميكاترونيات والأتمتة",
+          notices: [],
           terms: [
             {
               id: "term-1",
@@ -464,6 +520,7 @@
           id: "level-3",
           name: "المستوى الثالث",
           subtitle: "السنة الثالثة - برنامج هندسة الميكاترونيات والأتمتة",
+          notices: [],
           terms: [
             {
               id: "term-1",
@@ -495,6 +552,7 @@
           id: "level-4",
           name: "المستوى الرابع",
           subtitle: "السنة الرابعة - التخصص الدقيق ومشاريع التخرج",
+          notices: [],
           terms: [
             {
               id: "term-1",
@@ -538,13 +596,209 @@
           name: t.name || `الترم ${tIdx + 1}`,
           courses: Array.isArray(t.courses) ? t.courses : []
         })) : [];
+        let notices = [];
+        if (Array.isArray(lvl.notices)) {
+          notices = lvl.notices;
+        } else if (lvl.notice) {
+          notices = [{ text: lvl.notice, date: "" }];
+        }
         return {
           id: lvl.id || `level-${idx}`,
           name: lvl.name || `المستوى ${idx}`,
           subtitle: lvl.subtitle || "",
+          notices,
           terms
         };
       });
+    }
+
+    function getLevelSignature(lvl) {
+      return JSON.stringify({
+        terms: lvl.terms.map(t => ({
+          name: t.name,
+          courses: t.courses.map(c => ({
+            name: c.name,
+            code: c.code,
+            buttons: c.buttons.map(b => `${b.label}|${b.url}`)
+          }))
+        })),
+        notices: lvl.notices || []
+      });
+    }
+
+    function getSubscribedLevels() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(SUBS_STORAGE_KEY) || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveSubscribedLevels(arr) {
+      localStorage.setItem(SUBS_STORAGE_KEY, JSON.stringify(arr));
+    }
+
+    function getSeenSignatures() {
+      try {
+        return JSON.parse(localStorage.getItem(SEEN_STORAGE_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveSeenSignatures(obj) {
+      localStorage.setItem(SEEN_STORAGE_KEY, JSON.stringify(obj));
+    }
+
+    function playChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1174.66, ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.25);
+      } catch {}
+    }
+
+    function showInAppToast(title, body, levelId = null) {
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastBody').textContent = body;
+      const wrap = document.getElementById('toastActionWrap');
+      if (levelId) {
+        wrap.innerHTML = `<button type="button" onclick="openLevelNoticesModal(event, '${levelId}'); dismissToast();" class="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 text-xs font-extrabold">عرض إشعارات المستوى</button>`;
+      } else {
+        wrap.innerHTML = '';
+      }
+      document.getElementById('inAppToast').classList.remove('hidden');
+      playChime();
+    }
+
+    function dismissToast() {
+      document.getElementById('inAppToast').classList.add('hidden');
+    }
+
+    function triggerSystemNotification(title, body, levelId) {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          const n = new Notification(title, { body });
+          n.onclick = () => {
+            window.focus();
+            openLevelNoticesModal({ stopPropagation: () => {} }, levelId);
+          };
+        } catch {}
+      }
+    }
+
+    function checkSubscribedLevelUpdates() {
+      const subs = getSubscribedLevels();
+      const seen = getSeenSignatures();
+      const updatedSubscribedLevels = [];
+
+      hierarchy.forEach(lvl => {
+        const sig = getLevelSignature(lvl);
+        if (subs.includes(lvl.id)) {
+          if (seen[lvl.id] && seen[lvl.id] !== sig) {
+            updatedSubscribedLevels.push(lvl);
+          } else if (!seen[lvl.id]) {
+            seen[lvl.id] = sig;
+          }
+        }
+      });
+
+      saveSeenSignatures(seen);
+
+      if (updatedSubscribedLevels.length > 0) {
+        const target = updatedSubscribedLevels[0];
+        const latestNotice = (target.notices && target.notices[0] && target.notices[0].text) || `نزلت تحديثات جديدة في ${target.name} هذا الأسبوع.`;
+        showInAppToast(`إشعارات ${target.name}`, latestNotice, target.id);
+        triggerSystemNotification(`إشعارات ${target.name}`, latestNotice, target.id);
+      }
+    }
+
+    function markLevelAsSeen(levelId) {
+      const lvl = hierarchy.find(l => l.id === levelId);
+      if (!lvl) return;
+      const seen = getSeenSignatures();
+      seen[levelId] = getLevelSignature(lvl);
+      saveSeenSignatures(seen);
+    }
+
+    async function toggleLevelSubscription(event, levelId) {
+      event.stopPropagation();
+      const lvl = hierarchy.find(l => l.id === levelId);
+      if (!lvl) return;
+
+      let subs = getSubscribedLevels();
+      const exists = subs.includes(levelId);
+
+      if (exists) {
+        subs = subs.filter(id => id !== levelId);
+        saveSubscribedLevels(subs);
+        renderView();
+        showInAppToast("تم الإيقاف", `تم إيقاف إشعارات ${lvl.name} فقط.`);
+        return;
+      }
+
+      if ('Notification' in window && Notification.permission === 'default') {
+        try {
+          await Notification.requestPermission();
+        } catch {}
+      }
+
+      subs.push(levelId);
+      saveSubscribedLevels(subs);
+      markLevelAsSeen(levelId);
+      renderView();
+      showInAppToast("تم التفعيل ✓", `هيجيلك تنبيهات ${lvl.name} فقط عند وجود تحديثات جديدة فيه.`);
+    }
+
+    function openLevelNoticesModal(event, levelId) {
+      event.stopPropagation();
+      const lvl = hierarchy.find(l => l.id === levelId);
+      if (!lvl) return;
+
+      markLevelAsSeen(levelId);
+      renderView();
+
+      document.getElementById('noticesModalTitle').textContent = `إشعارات ${lvl.name}`;
+      const listEl = document.getElementById('noticesModalList');
+      const notices = Array.isArray(lvl.notices) ? lvl.notices : [];
+
+      if (notices.length === 0) {
+        listEl.innerHTML = `<p class="text-center text-slate-500 dark:text-slate-400 py-4">لا توجد إشعارات مرسلة لـ ${lvl.name} حتى الآن.</p>`;
+      } else {
+        listEl.innerHTML = notices.map((n, idx) => `
+          <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-start justify-between gap-2">
+            <div>
+              <p class="font-bold text-slate-800 dark:text-slate-100">${n.text}</p>
+              ${n.date ? `<span class="text-[11px] text-slate-500 dark:text-slate-400">${n.date}</span>` : ''}
+            </div>
+            ${isAdmin ? `<button type="button" onclick="deleteLevelNotice('${lvl.id}', ${idx})" class="text-xs px-2 py-1 rounded-lg bg-red-600/15 text-red-600 hover:bg-red-600 hover:text-white font-bold">حذف</button>` : ''}
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('levelNoticesModal').classList.remove('hidden');
+    }
+
+    async function deleteLevelNotice(levelId, idx) {
+      const lvl = hierarchy.find(l => l.id === levelId);
+      if (!lvl || !Array.isArray(lvl.notices)) return;
+      lvl.notices.splice(idx, 1);
+      markLevelAsSeen(levelId);
+      renderView();
+      openLevelNoticesModal({ stopPropagation: () => {} }, levelId);
+      await saveData();
     }
 
     function handleFileUpload(event, targetInputId, maxWidth = 600, quality = 0.72) {
@@ -639,6 +893,7 @@
         applyHeader();
         applySavedBg();
         renderView();
+        checkSubscribedLevelUpdates();
         setSyncStatus("متصل بالسحابة ✓");
       } catch (err) {
         console.error(err);
@@ -682,6 +937,36 @@
       await saveData();
     }
 
+    function openBroadcastModal() {
+      if (hierarchy.length === 0) return alert('أضف مستوى أولاً');
+      const select = document.getElementById('broadcastLevelSelect');
+      select.innerHTML = hierarchy.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+      select.value = selectedLevelId || hierarchy[0].id;
+      document.getElementById('broadcastMessageInput').value = '';
+      document.getElementById('broadcastModal').classList.remove('hidden');
+    }
+
+    async function sendLevelBroadcast() {
+      const levelId = document.getElementById('broadcastLevelSelect').value;
+      const msg = document.getElementById('broadcastMessageInput').value.trim();
+      if (!msg) return alert('اكتب نص الإشعار الأول');
+
+      const lvl = hierarchy.find(l => l.id === levelId);
+      if (!lvl) return;
+
+      if (!Array.isArray(lvl.notices)) lvl.notices = [];
+      lvl.notices.unshift({
+        text: msg,
+        date: new Date().toLocaleDateString('ar-EG')
+      });
+
+      markLevelAsSeen(levelId);
+      renderView();
+      closeModal('broadcastModal');
+      await saveData();
+      showInAppToast(`تم إرسال إشعار ${lvl.name}`, msg);
+    }
+
     function getCurrentLevel() {
       return hierarchy.find(l => l.id === selectedLevelId) || null;
     }
@@ -701,6 +986,7 @@
     function selectLevel(levelId) {
       selectedLevelId = levelId;
       selectedTermId = null;
+      markLevelAsSeen(levelId);
       renderView();
     }
 
@@ -747,7 +1033,7 @@
       } else if (currentLevel) {
         hint.textContent = `أنت الآن داخل: ${currentLevel.name} — أضف أو عدّل أو احذف أي ترم أو افتحه لاستعراض مواده.`;
       } else {
-        hint.textContent = `أضف أو عدّل أو احذف أي مستوى بالكامل أو دوس (📚 تحميل اللائحة) لمزامنة مواد اللائحة.`;
+        hint.textContent = `أضف أو عدّل أو احذف أي مستوى بالكامل أو أرسل إشعاراً لمستوى معين.`;
       }
     }
 
@@ -766,6 +1052,7 @@
         id: `level-${Date.now()}`,
         name,
         subtitle,
+        notices: [],
         terms: [
           { id: `term-1-${Date.now()}`, name: "الترم الأول", courses: [] },
           { id: `term-2-${Date.now() + 1}`, name: "الترم الثاني", courses: [] }
@@ -985,17 +1272,27 @@
           return;
         }
 
+        const subs = getSubscribedLevels();
+        const seen = getSeenSignatures();
+
         hierarchy.forEach(lvl => {
           const totalCourses = lvl.terms.reduce((acc, t) => acc + t.courses.length, 0);
+          const isSub = subs.includes(lvl.id);
+          const hasUnseenLevelUpdate = isSub && seen[lvl.id] && seen[lvl.id] !== getLevelSignature(lvl);
+          const noticesCount = Array.isArray(lvl.notices) ? lvl.notices.length : 0;
+
           const card = document.createElement('div');
           card.onclick = () => selectLevel(lvl.id);
           card.className = "cursor-pointer text-right bg-white dark:bg-slate-900 hover:border-blue-500 dark:hover:border-blue-500 rounded-2xl p-5 shadow-md border border-slate-200 dark:border-slate-800 transition flex flex-col justify-between gap-4 group";
           card.innerHTML = `
             <div>
               <div class="flex items-center justify-between gap-2 mb-3">
-                <span class="px-2.5 py-1 rounded-lg bg-blue-600/15 text-blue-700 dark:text-blue-300 text-xs font-extrabold">
-                  ${lvl.terms.length} ترم
-                </span>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2.5 py-1 rounded-lg bg-blue-600/15 text-blue-700 dark:text-blue-300 text-xs font-extrabold">
+                    ${lvl.terms.length} ترم
+                  </span>
+                  ${hasUnseenLevelUpdate ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-500 text-slate-950 text-[11px] font-extrabold"><span class="w-1.5 h-1.5 rounded-full bg-slate-950"></span>جديد</span>` : ''}
+                </div>
                 <div class="flex items-center gap-1">
                   ${isAdmin ? `
                     <button type="button" onclick="openEditLevelModal(event, '${lvl.id}')" class="px-2 py-1 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white text-xs font-extrabold transition">✏️</button>
@@ -1007,9 +1304,16 @@
               <h3 class="font-extrabold text-lg text-slate-800 dark:text-slate-100">${lvl.name}</h3>
               <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${lvl.subtitle || ''}</p>
             </div>
-            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400">
-              <span>إجمالي المواد المسجلة</span>
-              <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">${totalCourses}</span>
+
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+              <button type="button" onclick="openLevelNoticesModal(event, '${lvl.id}')"
+                class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-blue-600 hover:text-white transition">
+                إشعارات المستوى (${noticesCount})
+              </button>
+              <button type="button" onclick="toggleLevelSubscription(event, '${lvl.id}')"
+                class="px-2.5 py-1.5 rounded-xl transition ${isSub ? 'bg-amber-500 text-slate-950 font-extrabold' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-amber-500/20'}">
+                ${isSub ? 'مفعّلة لهذا المستوى' : 'تفعيل إشعارات المستوى'}
+              </button>
             </div>
           `;
           grid.appendChild(card);
